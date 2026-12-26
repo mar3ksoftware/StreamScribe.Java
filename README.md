@@ -15,7 +15,7 @@ jar decodes and re-encodes byte-identically.
 
 ```xml
 <dependency>
-    <groupId>software.mar3ksoftware</groupId>
+    <groupId>io.github.mar3ksoftware</groupId>
     <artifactId>streamscribe</artifactId>
     <version>3.3.0</version>
 </dependency>
@@ -27,9 +27,10 @@ Requires Java 11+ (compiled with `maven.compiler.release=11`). The jar is
 IDL are all implemented here on the JDK alone. Brotli is supplied through
 the pluggable `Brotli.Codec` interface (see
 [Custom converters](#custom-converters)). JUnit 5 is a test-only
-dependency. Maven Central publication is pending — until then, clone the
-`v3.3.0` tag and `mvn -DskipTests install`, or add this repo as a module in
-your Maven reactor.
+dependency. Published to Maven Central as
+`io.github.mar3ksoftware:streamscribe:3.3.0` (GitHub-verified
+namespace; the Java package name remains
+`software.mar3ksoftware.streamscribe`).
 
 ## Contents
 
