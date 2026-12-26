@@ -20,6 +20,19 @@
         </license>
     </licenses>
 
+    <developers>
+        <developer>
+            <id>mar3ksoftware</id>
+            <name>Marcin Janczak</name>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/mar3ksoftware/StreamScribe.Java.git</connection>
+        <developerConnection>scm:git:https://github.com/mar3ksoftware/StreamScribe.Java.git</developerConnection>
+        <url>https://github.com/mar3ksoftware/StreamScribe.Java</url>
+    </scm>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>11</maven.compiler.release>
@@ -74,4 +87,49 @@
             </plugin>
         </plugins>
     </build>
+
+    <distributionManagement>
+        <repository>
+            <id>central</id>
+            <name>Central Portal</name>
+            <url>https://central.sonatype.com/api/v1/publisher/upload</url>
+        </repository>
+    </distributionManagement>
+
+    <!-- Maven Central release:  mvn -Prelease deploy
+         Requires ~/.m2/settings.xml with a <server id="central"> holding the
+         Sonatype user token, and a GPG key published to a public keyserver
+         (single default key, or pass -Dgpg.keyname=<keyid>). Ordinary
+         builds (mvn test/install) never activate this profile. -->
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals><goal>sign</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>false</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
