@@ -19,3 +19,4 @@ buildNumber.properties
 *.swp
 *~
 .DS_Store
+/.m2/
