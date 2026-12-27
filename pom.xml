@@ -6,7 +6,7 @@
 
     <groupId>io.github.mar3ksoftware</groupId>
     <artifactId>streamscribe</artifactId>
-    <version>3.3.0</version>
+    <version>3.3.1</version>
     <packaging>jar</packaging>
 
     <name>StreamScribe</name>
@@ -35,7 +35,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>11</maven.compiler.release>
+        <maven.compiler.release>17</maven.compiler.release>
         <junit.version>5.10.2</junit.version>
     </properties>
 

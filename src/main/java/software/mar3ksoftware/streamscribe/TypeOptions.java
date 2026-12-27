@@ -22,14 +22,14 @@ public final class TypeOptions {
     /** Integer encoding for integral scalars/enums. */
     public IntFormat format = IntFormat.Default;
     /** Length framing for strings/blobs/collections (null = model default). */
-    public LengthPrefix lengthPrefix;
+    public ScribeLengthPrefix lengthPrefix;
     /** Text encoding for strings (null = UTF-8). */
-    public TextEncoding textEncoding;
+    public ScribeTextEncoding textEncoding;
     /** Exact byte/element count with no prefix (null = prefixed). */
     public Integer fixedLength;
     /** Custom converter (for {@code Custom} kind, and usable on other fields). */
     public ScribeConverter converter;
-    /** Name of a converter registered via {@link Converters#register}. */
+    /** Name of a converter registered via {@link ScribeConverters#register}. */
     public String converterName;
     /** Collection flavor for layout hashing. */
     public CollectionKind collection = CollectionKind.Array;
@@ -99,19 +99,19 @@ public final class TypeOptions {
     }
 
     /** Sets the length prefix. */
-    public TypeOptions withPrefix(LengthPrefix prefix) {
+    public TypeOptions withPrefix(ScribeLengthPrefix prefix) {
         this.lengthPrefix = prefix;
         return this;
     }
 
     /** Sets the length prefix, or clears it when {@code prefix} is null. */
-    public TypeOptions withPrefixOrNull(LengthPrefix prefix) {
+    public TypeOptions withPrefixOrNull(ScribeLengthPrefix prefix) {
         this.lengthPrefix = prefix;
         return this;
     }
 
     /** Sets the text encoding. */
-    public TypeOptions withEncoding(TextEncoding encoding) {
+    public TypeOptions withEncoding(ScribeTextEncoding encoding) {
         this.textEncoding = encoding;
         return this;
     }

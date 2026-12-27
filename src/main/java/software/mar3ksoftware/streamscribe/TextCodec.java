@@ -22,7 +22,7 @@ public final class TextCodec {
     }
 
     /** Encodes {@code s} in the given encoding/byte order. */
-    public static byte[] encodeString(String s, TextEncoding encoding, Endian endian) {
+    public static byte[] encodeString(String s, ScribeTextEncoding encoding, Endian endian) {
         switch (encoding) {
             case Utf8:
                 return s.getBytes(StandardCharsets.UTF_8);
@@ -57,7 +57,7 @@ public final class TextCodec {
     }
 
     /** Decodes bytes in the given encoding/byte order. */
-    public static String decodeString(byte[] bytes, TextEncoding encoding, Endian endian) {
+    public static String decodeString(byte[] bytes, ScribeTextEncoding encoding, Endian endian) {
         switch (encoding) {
             case Utf8:
                 try {

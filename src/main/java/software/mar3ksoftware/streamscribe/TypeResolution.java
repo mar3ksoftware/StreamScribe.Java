@@ -24,14 +24,14 @@ public final class TypeResolution {
     }
 
     /** Resolves a member's effective length prefix (member, else model default, else VarUInt32). */
-    public static LengthPrefix resolvePrefix(TypeOptions t, ModelDef model) {
+    public static ScribeLengthPrefix resolvePrefix(TypeOptions t, ModelDef model) {
         if (t.lengthPrefix != null) {
             return t.lengthPrefix;
         }
         if (model != null && model.defaultLengthPrefix != null) {
             return model.defaultLengthPrefix;
         }
-        return LengthPrefix.VarUInt32;
+        return ScribeLengthPrefix.VarUInt32;
     }
 
     /** The canonical value a {@code when}-absent or missing member reads back as. */
@@ -42,7 +42,7 @@ public final class TypeResolution {
                     case Bool:
                         return Boolean.FALSE;
                     case Byte:
-                        return Byte.valueOf((byte) 0);
+                        return Integer.valueOf(0);
                     case SByte:
                         return Byte.valueOf((byte) 0);
                     case Float16:

@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
 /** Per-frame payload compression. */
-public enum FrameCompression {
+public enum ScribeFrameCompression {
     /** Payloads are written verbatim. */
     None,
     /** Each payload is wrapped as VarUInt32 original + VarUInt32 compressed

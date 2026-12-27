@@ -7,8 +7,8 @@ import java.util.Map;
 /** Built-in member converters (WIRE-SPEC section 11), the LZ4 converter, and
  *  the process-wide named-converter registry (mirrors
  *  {@code ScribeConverters.Register}). */
-public final class Converters {
-    private Converters() {
+public final class ScribeConverters {
+    private ScribeConverters() {
     }
 
     /** IEEE CRC32 of all preceding bytes, stored as uint32 (member endian). */
@@ -153,7 +153,7 @@ public final class Converters {
         RegistryEntry entry = REGISTRY.get(name);
         if (entry == null) {
             throw new ScribeFormatException("Member '" + label + "' names unknown inline converter '"
-                    + name + "'. Register it with Converters.register before serializing.");
+                    + name + "'. Register it with ScribeConverters.register before serializing.");
         }
         if (entry.valueType != null && fieldType != null && !entry.valueType.equals(fieldType)) {
             throw new ScribeFormatException("Member '" + label + "' has type '" + fieldType

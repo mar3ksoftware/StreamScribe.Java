@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
 /** Text encodings for string members (WIRE-SPEC section 4). */
-public enum TextEncoding {
+public enum ScribeTextEncoding {
     /** UTF-8 (the default). */
     Utf8,
     /** 7-bit ASCII (bytes above 127 are masked to 7 bits on encode in this
@@ -28,7 +28,7 @@ public enum TextEncoding {
 
     /** Parses a config name ({@code "utf16"} means little-endian, per the
      *  other ports); returns {@code null} for unknown input. */
-    public static TextEncoding parse(String s) {
+    public static ScribeTextEncoding parse(String s) {
         if (s == null) {
             return null;
         }

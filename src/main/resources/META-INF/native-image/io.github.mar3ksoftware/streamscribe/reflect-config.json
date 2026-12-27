@@ -1,0 +1,42 @@
+[
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeSerializable",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeField",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeIgnore",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeConverterAttribute",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeUnionCase",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeUnionCases",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeEnum",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  },
+  {
+    "name": "software.mar3ksoftware.streamscribe.ScribeEnumValue",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true
+  }
+]

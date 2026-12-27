@@ -102,7 +102,7 @@ public final class WireReader {
 
     private void need(int count) {
         if (count > remaining()) {
-            throw new ScribeTruncatedException("Cannot read " + count + " bytes at position "
+            throw new ScribeTruncatedInputException("Cannot read " + count + " bytes at position "
                     + this.pos + " (got " + remaining() + ").");
         }
     }
@@ -134,7 +134,7 @@ public final class WireReader {
     public void readExactlyInto(byte[] dest) {
         int got = Math.min(remaining(), dest.length);
         if (got < dest.length) {
-            throw new ScribeTruncatedException("Cannot read " + dest.length + " bytes at position "
+            throw new ScribeTruncatedInputException("Cannot read " + dest.length + " bytes at position "
                     + this.pos + " (got " + got + ").");
         }
         System.arraycopy(this.bytes, this.pos, dest, 0, dest.length);
@@ -414,7 +414,7 @@ public final class WireReader {
     }
 
     /** Reads a length prefix, enforcing the {@code maxArrayLength} cap. */
-    public long readLengthPrefix(LengthPrefix prefix, Endian e) {
+    public long readLengthPrefix(ScribeLengthPrefix prefix, Endian e) {
         long v;
         switch (prefix) {
             case VarUInt32:
@@ -469,7 +469,7 @@ public final class WireReader {
     }
 
     /** Reads a length-prefixed string. */
-    public String readString(TextEncoding encoding, LengthPrefix prefix, Endian e) {
+    public String readString(ScribeTextEncoding encoding, ScribeLengthPrefix prefix, Endian e) {
         long count = readLengthPrefix(prefix, e);
         if (count > Integer.MAX_VALUE) {
             throw new ScribeFormatException("Length " + count + " exceeds the maximum of "
@@ -480,7 +480,7 @@ public final class WireReader {
     }
 
     /** Reads a length-prefixed byte blob. */
-    public byte[] readBlob(LengthPrefix prefix, Endian e) {
+    public byte[] readBlob(ScribeLengthPrefix prefix, Endian e) {
         long count = readLengthPrefix(prefix, e);
         if (count > Integer.MAX_VALUE) {
             throw new ScribeFormatException("Length " + count + " exceeds the maximum of "

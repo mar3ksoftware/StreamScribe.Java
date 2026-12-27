@@ -148,6 +148,9 @@ public final class Bitfields {
             } else {
                 switch (scalar) {
                     case Byte:
+                        // Unsigned: canonical Integer 0..255 (see Primitives).
+                        value = Integer.valueOf(raw.intValue());
+                        break;
                     case SByte:
                         value = Byte.valueOf(raw.byteValue());
                         break;

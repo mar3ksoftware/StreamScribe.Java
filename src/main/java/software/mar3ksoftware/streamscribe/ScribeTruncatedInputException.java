@@ -1,9 +1,9 @@
 package software.mar3ksoftware.streamscribe;
 
 /** The input ended before a complete value could be read. */
-public class ScribeTruncatedException extends ScribeException {
+public class ScribeTruncatedInputException extends ScribeSerializationException {
     /** Creates an exception with the given message. */
-    public ScribeTruncatedException(String message) {
+    public ScribeTruncatedInputException(String message) {
         super(message);
     }
 }

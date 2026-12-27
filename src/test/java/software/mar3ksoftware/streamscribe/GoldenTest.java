@@ -104,7 +104,7 @@ class GoldenTest {
         return ScribeModel.defineModel(new ModelDef("GoldenCollections",
                 new FieldDef("Numbers", 0, TypeOptions.array(TypeOptions.scalar(ScalarType.Int32))),
                 new FieldDef("Words", 1, TypeOptions.array(TypeOptions.string())
-                        .withPrefix(LengthPrefix.U16))));
+                        .withPrefix(ScribeLengthPrefix.U16))));
     }
 
     @Test
@@ -158,7 +158,7 @@ class GoldenTest {
                 new FieldDef("Length", 0, TypeOptions.scalar(ScalarType.UInt32)),
                 new FieldDef("Data", 1, TypeOptions.bytes()).withCountFrom("Length"),
                 new FieldDef("Checksum", 2, TypeOptions.scalar(ScalarType.UInt32)
-                        .withConverter(Converters.crc32Converter()))));
+                        .withConverter(ScribeConverters.crc32Converter()))));
     }
 
     @Test
@@ -324,7 +324,7 @@ class GoldenTest {
     @Test
     void lz4ConverterFieldRoundTrips() {
         ModelDef model = ScribeModel.defineModel(new ModelDef("Lz4Packet",
-                new FieldDef("Blob", 0, TypeOptions.bytes().withConverter(Converters.lz4Converter()))));
+                new FieldDef("Blob", 0, TypeOptions.bytes().withConverter(ScribeConverters.lz4Converter()))));
         Map<String, Object> value = row("Blob",
                 "compressible compressible compressible".getBytes(StandardCharsets.UTF_8));
         Map<String, Object> back = ScribeModel.deserialize(model, ScribeModel.serialize(model, value));
@@ -347,11 +347,11 @@ class GoldenTest {
 
     // ---------------------------------------------------------------- framing
 
-    private static List<byte[]> readAllFrames(byte[] bytes, FramingOptions options) {
+    private static List<byte[]> readAllFrames(byte[] bytes, ScribeFramingOptions options) {
         List<byte[]> out = new ArrayList<byte[]>();
         int offset = 0;
         while (offset < bytes.length) {
-            Framing.ReadResult r = Framing.readFrame(bytes, offset, options);
+            ScribeFraming.ReadResult r = ScribeFraming.readMessageFrame(bytes, offset, options);
             out.add(r.payload);
             offset = r.nextOffset;
         }
@@ -360,9 +360,9 @@ class GoldenTest {
 
     @Test
     void messageFramingRoundTrips() {
-        FramingOptions opts = FramingOptions.defaults();
-        byte[] f1 = Framing.writeFrame(new byte[] { 1, 2, 3 }, opts);
-        byte[] f2 = Framing.writeFrame("second".getBytes(StandardCharsets.UTF_8), opts);
+        ScribeFramingOptions opts = ScribeFramingOptions.defaults();
+        byte[] f1 = ScribeFraming.writeMessageFrame(new byte[] { 1, 2, 3 }, opts);
+        byte[] f2 = ScribeFraming.writeMessageFrame("second".getBytes(StandardCharsets.UTF_8), opts);
         byte[] both = new byte[f1.length + f2.length];
         System.arraycopy(f1, 0, both, 0, f1.length);
         System.arraycopy(f2, 0, both, f1.length, f2.length);
@@ -370,48 +370,48 @@ class GoldenTest {
         assertEquals(2, frames.size());
         assertArrayEquals(new byte[] { 1, 2, 3 }, frames.get(0));
         assertEquals("second", new String(frames.get(1), StandardCharsets.UTF_8));
-        assertThrows(ScribeTruncatedException.class,
-                () -> Framing.readFrame(new byte[] { 5, 0, 0, 0, 1 }, 0, opts));
+        assertThrows(ScribeTruncatedInputException.class,
+                () -> ScribeFraming.readMessageFrame(new byte[] { 5, 0, 0, 0, 1 }, 0, opts));
     }
 
     @Test
     void framingPrefixVariants() {
-        FramingOptions opts8 = FramingOptions.defaults().withPrefix(FrameLengthPrefix.U8);
-        byte[] bytes = Framing.writeFrame(new byte[] { 1, 2, 3 }, opts8);
+        ScribeFramingOptions opts8 = ScribeFramingOptions.defaults().withPrefix(ScribeFrameLengthPrefix.U8);
+        byte[] bytes = ScribeFraming.writeMessageFrame(new byte[] { 1, 2, 3 }, opts8);
         assertArrayEquals(new byte[] { 3, 1, 2, 3 }, bytes);
         assertEquals(1, readAllFrames(bytes, opts8).size());
-        assertThrows(ScribeFormatException.class, () -> Framing.writeFrame(new byte[300], opts8));
+        assertThrows(ScribeFormatException.class, () -> ScribeFraming.writeMessageFrame(new byte[300], opts8));
 
-        FramingOptions opts16 = FramingOptions.defaults()
-                .withPrefix(FrameLengthPrefix.U16).withEndian(Endian.Big);
+        ScribeFramingOptions opts16 = ScribeFramingOptions.defaults()
+                .withPrefix(ScribeFrameLengthPrefix.U16).withEndian(Endian.Big);
         byte[] payload300 = new byte[300];
         Arrays.fill(payload300, (byte) 7);
-        byte[] b16 = Framing.writeFrame(payload300, opts16);
+        byte[] b16 = ScribeFraming.writeMessageFrame(payload300, opts16);
         assertEquals(0x01, b16[0]);
         assertEquals(0x2c, b16[1]);
         assertArrayEquals(payload300, readAllFrames(b16, opts16).get(0));
-        assertThrows(ScribeFormatException.class, () -> Framing.writeFrame(new byte[70_000], opts16));
+        assertThrows(ScribeFormatException.class, () -> ScribeFraming.writeMessageFrame(new byte[70_000], opts16));
     }
 
     @Test
     void modelMessageFramingRoundTrips() {
         ModelDef model = goldenPrimitives();
-        FramingOptions opts = FramingOptions.defaults();
+        ScribeFramingOptions opts = ScribeFramingOptions.defaults();
         Map<String, Object> value = row("A", Integer.valueOf(1), "B", Integer.valueOf(2),
                 "C", Long.valueOf(3), "D", Integer.valueOf(4), "E", "x", "F", Boolean.TRUE);
-        byte[] bytes = Framing.writeMessage(model, value, opts);
-        Map<String, Object> back = Framing.readMessage(model, bytes, opts);
+        byte[] bytes = ScribeFraming.writeMessage(model, value, opts);
+        Map<String, Object> back = ScribeFraming.readMessage(model, bytes, opts);
         assertInt(back, "A", 1);
         assertStr(back, "E", "x");
     }
 
     @Test
     void lz4CompressedFrames() {
-        FramingOptions opts = FramingOptions.defaults().withCompression(FrameCompression.Lz4);
+        ScribeFramingOptions opts = ScribeFramingOptions.defaults().withCompression(ScribeFrameCompression.Lz4);
         byte[] payload = "compressible compressible compressible payload payload"
                 .getBytes(StandardCharsets.UTF_8);
-        byte[] f1 = Framing.writeFrame(payload, opts);
-        byte[] f2 = Framing.writeFrame(new byte[0], opts);
+        byte[] f1 = ScribeFraming.writeMessageFrame(payload, opts);
+        byte[] f2 = ScribeFraming.writeMessageFrame(new byte[0], opts);
         byte[] both = new byte[f1.length + f2.length];
         System.arraycopy(f1, 0, both, 0, f1.length);
         System.arraycopy(f2, 0, both, f1.length, f2.length);
@@ -419,32 +419,32 @@ class GoldenTest {
         assertEquals(2, frames.size());
         assertArrayEquals(payload, frames.get(0));
         assertEquals(0, frames.get(1).length);
-        assertArrayEquals(new byte[] { 0, 0 }, Framing.compressFramePayload(new byte[0], 1_000_000));
-        assertArrayEquals(new byte[0], Framing.decompressFramePayload(new byte[] { 0, 0 }, 1_000_000));
+        assertArrayEquals(new byte[] { 0, 0 }, ScribeFraming.compressFramePayload(new byte[0], 1_000_000));
+        assertArrayEquals(new byte[0], ScribeFraming.decompressFramePayload(new byte[] { 0, 0 }, 1_000_000));
         assertThrows(ScribeFormatException.class,
-                () -> Framing.decompressFramePayload(new byte[] { 0, 0, 9 }, 1_000_000));
+                () -> ScribeFraming.decompressFramePayload(new byte[] { 0, 0, 9 }, 1_000_000));
         assertThrows(ScribeFormatException.class,
-                () -> Framing.decompressFramePayload(Framing.compressFramePayload(payload, 1_000_000), 4));
+                () -> ScribeFraming.decompressFramePayload(ScribeFraming.compressFramePayload(payload, 1_000_000), 4));
     }
 
     @Test
     void taggedEnvelopes() {
-        byte[] bytes = Framing.writeTagged(Arrays.asList(
-                new TaggedField(7, new byte[] { 9 }),
-                new TaggedField(1, new byte[] { 1, 2 })));
-        List<TaggedField> all = Framing.readAllFields(bytes, new TaggedOptions());
+        byte[] bytes = ScribeFraming.writeTagged(Arrays.asList(
+                new ScribeTaggedField(7, new byte[] { 9 }),
+                new ScribeTaggedField(1, new byte[] { 1, 2 })));
+        List<ScribeTaggedField> all = ScribeFraming.readAllFields(bytes, new TaggedOptions());
         assertEquals(2, all.size());
         assertEquals(1, all.get(0).tag);
         assertArrayEquals(new byte[] { 1, 2 }, all.get(0).payload);
         assertEquals(7, all.get(1).tag);
 
-        String m1 = msg(() -> Framing.writeTagged(Arrays.asList(new TaggedField(0, new byte[] { 1 }))),
+        String m1 = msg(() -> ScribeFraming.writeTagged(Arrays.asList(new ScribeTaggedField(0, new byte[] { 1 }))),
                 ScribeFormatException.class);
         assertTrue(m1.contains("reserved tag 0"), m1);
 
         TaggedOptions reserved = new TaggedOptions(Arrays.asList(Integer.valueOf(3)));
-        String m2 = msg(() -> Framing.writeTaggedWithOptions(
-                Arrays.asList(new TaggedField(3, new byte[] { 1 })), reserved), ScribeFormatException.class);
+        String m2 = msg(() -> ScribeFraming.writeTaggedWithOptions(
+                Arrays.asList(new ScribeTaggedField(3, new byte[] { 1 })), reserved), ScribeFormatException.class);
         assertTrue(m2.contains("reserved"), m2);
 
         WireWriter w = new WireWriter();
@@ -452,37 +452,37 @@ class GoldenTest {
         w.writeU32(1, Endian.Little);
         w.writeU8(0xaa);
         TaggedOptions reserved1 = new TaggedOptions(Arrays.asList(Integer.valueOf(1)));
-        String m3 = msg(() -> Framing.readAllFields(w.toBytes(), reserved1), ScribeFormatException.class);
+        String m3 = msg(() -> ScribeFraming.readAllFields(w.toBytes(), reserved1), ScribeFormatException.class);
         assertTrue(m3.contains("reserved"), m3);
     }
 
     @Test
     void taggedPreservation() {
-        byte[] bytes = Framing.writeTagged(Arrays.asList(
-                new TaggedField(2, new byte[] { 20 }),
-                new TaggedField(1, new byte[] { 10, 11 }),
-                new TaggedField(9, new byte[] { 90 })));
-        List<TaggedField> fields = Framing.readAllFields(bytes, new TaggedOptions());
+        byte[] bytes = ScribeFraming.writeTagged(Arrays.asList(
+                new ScribeTaggedField(2, new byte[] { 20 }),
+                new ScribeTaggedField(1, new byte[] { 10, 11 }),
+                new ScribeTaggedField(9, new byte[] { 90 })));
+        List<ScribeTaggedField> fields = ScribeFraming.readAllFields(bytes, new TaggedOptions());
         assertEquals(3, fields.size());
         assertEquals(1, fields.get(0).tag);
         assertArrayEquals(new byte[] { 10, 11 }, fields.get(0).payload);
 
-        byte[] rewritten = Framing.writeAllFields(fields, new TaggedOptions());
-        List<TaggedField> reread = Framing.readAllFields(rewritten, new TaggedOptions());
+        byte[] rewritten = ScribeFraming.writeAllFields(fields, new TaggedOptions());
+        List<ScribeTaggedField> reread = ScribeFraming.readAllFields(rewritten, new TaggedOptions());
         assertEquals(3, reread.size());
         assertArrayEquals(new byte[] { 10, 11 }, reread.get(0).payload);
 
-        List<TaggedField> changed = Arrays.asList(
-                new TaggedField(1, new byte[] { 10, 11 }),
-                new TaggedField(2, new byte[] { 21 }));
-        List<TaggedField> back = Framing.readAllFields(
-                Framing.writeAllFields(changed, new TaggedOptions()), new TaggedOptions());
+        List<ScribeTaggedField> changed = Arrays.asList(
+                new ScribeTaggedField(1, new byte[] { 10, 11 }),
+                new ScribeTaggedField(2, new byte[] { 21 }));
+        List<ScribeTaggedField> back = ScribeFraming.readAllFields(
+                ScribeFraming.writeAllFields(changed, new TaggedOptions()), new TaggedOptions());
         assertArrayEquals(new byte[] { 21 }, back.get(1).payload);
 
-        assertThrows(ScribeFormatException.class, () -> Framing.writeAllFields(Arrays.asList(
-                new TaggedField(2, new byte[0]), new TaggedField(1, new byte[0])), new TaggedOptions()));
-        assertThrows(ScribeFormatException.class, () -> Framing.writeAllFields(
-                Arrays.asList(new TaggedField(0, new byte[0])), new TaggedOptions()));
+        assertThrows(ScribeFormatException.class, () -> ScribeFraming.writeAllFields(Arrays.asList(
+                new ScribeTaggedField(2, new byte[0]), new ScribeTaggedField(1, new byte[0])), new TaggedOptions()));
+        assertThrows(ScribeFormatException.class, () -> ScribeFraming.writeAllFields(
+                Arrays.asList(new ScribeTaggedField(0, new byte[0])), new TaggedOptions()));
     }
 
     // ---------------------------------------------------------------- unions/when
@@ -502,7 +502,7 @@ class GoldenTest {
     void unionsRoundTripByTag() {
         UnionDef shape = shapeUnion();
         TypeOptions ty = TypeOptions.union(shape);
-        Typed.Env env = new Typed.Env(Endian.Little, LengthPrefix.VarUInt32);
+        Typed.Env env = new Typed.Env(Endian.Little, ScribeLengthPrefix.VarUInt32);
         CodecContext ctx = CodecContext.create();
         UnionValue value = new UnionValue(2, row("Text", "hi"));
         WireWriter w = new WireWriter();
@@ -548,9 +548,9 @@ class GoldenTest {
     void truncatedGoldenThrows() {
         ModelDef model = goldenPrimitives();
         byte[] bytes = vector("G1_Primitives.bin");
-        assertThrows(ScribeTruncatedException.class,
+        assertThrows(ScribeTruncatedInputException.class,
                 () -> ScribeModel.deserialize(model, Arrays.copyOf(bytes, bytes.length - 1)));
-        assertThrows(ScribeTruncatedException.class,
+        assertThrows(ScribeTruncatedInputException.class,
                 () -> ScribeModel.deserialize(model, new byte[0]));
     }
 
@@ -569,7 +569,7 @@ class GoldenTest {
             for (int len = 0; len < bytes.length; len++) {
                 try {
                     ScribeModel.deserialize(model, Arrays.copyOf(bytes, len));
-                } catch (ScribeFormatException | ScribeTruncatedException expected) {
+                } catch (ScribeFormatException | ScribeTruncatedInputException expected) {
                     // typed failures only
                 } catch (RuntimeException e) {
                     throw new AssertionError(file + " truncated@" + len + ": unexpected " + e);
@@ -580,7 +580,7 @@ class GoldenTest {
                 copy[i] ^= (byte) 0xff;
                 try {
                     ScribeModel.deserialize(model, copy);
-                } catch (ScribeFormatException | ScribeTruncatedException expected) {
+                } catch (ScribeFormatException | ScribeTruncatedInputException expected) {
                     // typed failures only
                 } catch (RuntimeException e) {
                     throw new AssertionError(file + " corrupt@" + i + ": unexpected " + e);
@@ -622,7 +622,7 @@ class GoldenTest {
                 new FieldDef("Length", 0, TypeOptions.scalar(ScalarType.UInt32)),
                 new FieldDef("Data", 1, TypeOptions.bytes()).withCountFrom("Length"),
                 new FieldDef("Checksum", 2, TypeOptions.scalar(ScalarType.UInt32)
-                        .withConverter(Converters.crc32Converter())));
+                        .withConverter(ScribeConverters.crc32Converter())));
     }
 
     private static ModelDef hashWhen() {
@@ -748,7 +748,7 @@ class GoldenTest {
         LayoutTarget styled = LayoutTarget.ofModel(ScribeModel.defineModel(new ModelDef("Styled",
                 new FieldDef("Amount", 0, TypeOptions.scalar(ScalarType.Int32).withFormat(IntFormat.VarUInt32)),
                 new FieldDef("Label", 1, TypeOptions.string()
-                        .withPrefix(LengthPrefix.U16).withEncoding(TextEncoding.Latin1)))));
+                        .withPrefix(ScribeLengthPrefix.U16).withEncoding(ScribeTextEncoding.Latin1)))));
         String styledCs = ScribeSchema.toCSharp(styled);
         assertTrue(styledCs.contains("[ScribeField(0, Format = ScribeFormat.VarUInt32)] public int Amount { get; set; }"));
         assertTrue(styledCs.contains("LengthPrefix = ScribeLengthPrefix.U16"));
@@ -808,10 +808,10 @@ class GoldenTest {
 
     @Test
     void namedConverterRegistry() {
-        Converters.clearNamedForTests();
-        Converters.register("test-suite/add-one", new AddOneConverter(), "int32");
+        ScribeConverters.clearNamedForTests();
+        ScribeConverters.register("test-suite/add-one", new AddOneConverter(), "int32");
         assertThrows(ScribeFormatException.class,
-                () -> Converters.register("test-suite/add-one", new AddOneConverter(), "int32"));
+                () -> ScribeConverters.register("test-suite/add-one", new AddOneConverter(), "int32"));
 
         ModelDef model = ScribeModel.defineModel(new ModelDef("InlinePacket",
                 new FieldDef("Id", 0, TypeOptions.scalar(ScalarType.Int32)),
@@ -832,7 +832,7 @@ class GoldenTest {
         String m = msg(() -> ScribeModel.serialize(unknown, row("X", Integer.valueOf(1))),
                 ScribeFormatException.class);
         assertTrue(m.contains("unknown inline converter"), m);
-        Converters.clearNamedForTests();
+        ScribeConverters.clearNamedForTests();
     }
 
     // ---------------------------------------------------------------- baselines
@@ -978,11 +978,11 @@ class GoldenTest {
         Map<String, Object> value = row("A", Integer.valueOf(42), "B", Integer.valueOf(5),
                 "C", Long.valueOf(300), "D", Integer.valueOf(-1), "E", "Hi", "F", Boolean.TRUE);
         byte[] bytes = ScribeModel.serialize(model, value);
-        List<InspectEntry> entries = ScribeDebug.inspectEntries(target, bytes);
+        List<ScribeInspectEntry> entries = ScribeDebug.inspectEntries(target, bytes);
         String dump = ScribeDebug.inspect(target, bytes);
         assertEquals(dump.split("\n").length, entries.size());
-        InspectEntry a = null;
-        for (InspectEntry e : entries) {
+        ScribeInspectEntry a = null;
+        for (ScribeInspectEntry e : entries) {
             if (e.path.endsWith(".A")) {
                 a = e;
             }
@@ -994,8 +994,8 @@ class GoldenTest {
         assertTrue(a.description.contains("Int32"));
         assertFalse(a.isMarker);
 
-        List<InspectEntry> truncated = ScribeDebug.inspectEntries(target, Arrays.copyOf(bytes, 5));
-        InspectEntry last = truncated.get(truncated.size() - 1);
+        List<ScribeInspectEntry> truncated = ScribeDebug.inspectEntries(target, Arrays.copyOf(bytes, 5));
+        ScribeInspectEntry last = truncated.get(truncated.size() - 1);
         assertTrue(last.isMarker);
         assertTrue(last.description.startsWith("truncated:"), last.description);
         assertEquals(-1, last.offset);
@@ -1005,10 +1005,10 @@ class GoldenTest {
                 new FieldDef("Level", 1, TypeOptions.scalar(ScalarType.Int32)).withOptional(true)));
         byte[] wb = ScribeModel.serialize(whenModel,
                 row("Armed", Boolean.TRUE, "Level", Integer.valueOf(7)));
-        List<InspectEntry> absent = ScribeDebug.inspectEntries(
+        List<ScribeInspectEntry> absent = ScribeDebug.inspectEntries(
                 LayoutTarget.ofModel(whenModel), Arrays.copyOf(wb, 1));
-        InspectEntry level = null;
-        for (InspectEntry e : absent) {
+        ScribeInspectEntry level = null;
+        for (ScribeInspectEntry e : absent) {
             if (e.path.endsWith(".Level")) {
                 level = e;
             }
@@ -1064,7 +1064,7 @@ class GoldenTest {
         byte[] dest = new byte[2];
         r3.readExactlyInto(dest);
         assertArrayEquals(new byte[] { 9, 8 }, dest);
-        String m = msg(() -> r3.readExactlyInto(dest), ScribeTruncatedException.class);
+        String m = msg(() -> r3.readExactlyInto(dest), ScribeTruncatedInputException.class);
         assertTrue(m.contains("Cannot read 2 bytes at position 2 (got 0)"), m);
 
         byte[] text = "123456789".getBytes(StandardCharsets.UTF_8);
@@ -1249,14 +1249,14 @@ class GoldenTest {
 
     @Test
     void scanFramesReports() {
-        FramingOptions opts = FramingOptions.defaults();
-        byte[] f1 = Framing.writeFrame(new byte[] { 1, 2, 3 }, opts);
-        byte[] f2 = Framing.writeFrame(new byte[] { 4 }, opts);
+        ScribeFramingOptions opts = ScribeFramingOptions.defaults();
+        byte[] f1 = ScribeFraming.writeMessageFrame(new byte[] { 1, 2, 3 }, opts);
+        byte[] f2 = ScribeFraming.writeMessageFrame(new byte[] { 4 }, opts);
         byte[] both = new byte[f1.length + f2.length];
         System.arraycopy(f1, 0, both, 0, f1.length);
         System.arraycopy(f2, 0, both, f1.length, f2.length);
 
-        List<FrameInfo> frames = Framing.scanFrames(both, opts);
+        List<ScribeFrameInfo> frames = ScribeFraming.scanFrames(both, opts);
         assertEquals(2, frames.size());
         assertEquals(0, frames.get(0).index);
         assertEquals(0, frames.get(0).offset);
@@ -1268,21 +1268,21 @@ class GoldenTest {
         assertEquals(1, frames.get(1).payloadLength);
         assertTrue(frames.get(1).complete);
 
-        List<FrameInfo> cutPayload = Framing.scanFrames(Arrays.copyOf(both, 6), opts);
+        List<ScribeFrameInfo> cutPayload = ScribeFraming.scanFrames(Arrays.copyOf(both, 6), opts);
         assertEquals(1, cutPayload.size());
         assertFalse(cutPayload.get(0).complete);
         assertEquals(3, cutPayload.get(0).payloadLength);
 
-        byte[] one = Framing.writeFrame(new byte[] { 9 }, opts);
-        List<FrameInfo> cutHeader = Framing.scanFrames(Arrays.copyOf(one, 3), opts);
+        byte[] one = ScribeFraming.writeMessageFrame(new byte[] { 9 }, opts);
+        List<ScribeFrameInfo> cutHeader = ScribeFraming.scanFrames(Arrays.copyOf(one, 3), opts);
         assertEquals(1, cutHeader.size());
         assertFalse(cutHeader.get(0).complete);
         assertEquals(0, cutHeader.get(0).payloadLength);
-        assertTrue(Framing.scanFrames(new byte[0], opts).isEmpty());
+        assertTrue(ScribeFraming.scanFrames(new byte[0], opts).isEmpty());
 
-        FramingOptions beOpts = FramingOptions.defaults()
-                .withPrefix(FrameLengthPrefix.U16).withEndian(Endian.Big);
-        List<FrameInfo> be = Framing.scanFrames(new byte[] { 0x00, 0x03, 9, 8, 7 }, beOpts);
+        ScribeFramingOptions beOpts = ScribeFramingOptions.defaults()
+                .withPrefix(ScribeFrameLengthPrefix.U16).withEndian(Endian.Big);
+        List<ScribeFrameInfo> be = ScribeFraming.scanFrames(new byte[] { 0x00, 0x03, 9, 8, 7 }, beOpts);
         assertEquals(1, be.size());
         assertEquals(2, be.get(0).payloadOffset);
         assertEquals(3, be.get(0).payloadLength);
@@ -1291,10 +1291,10 @@ class GoldenTest {
 
     @Test
     void scanTaggedFieldsReports() {
-        byte[] bytes = Framing.writeTagged(Arrays.asList(
-                new TaggedField(1, new byte[] { (byte) 0xaa }),
-                new TaggedField(3, new byte[] { (byte) 0xbb, (byte) 0xcc })));
-        List<TaggedFieldInfo> fields = Framing.scanTaggedFields(bytes);
+        byte[] bytes = ScribeFraming.writeTagged(Arrays.asList(
+                new ScribeTaggedField(1, new byte[] { (byte) 0xaa }),
+                new ScribeTaggedField(3, new byte[] { (byte) 0xbb, (byte) 0xcc })));
+        List<ScribeTaggedFieldInfo> fields = ScribeFraming.scanTaggedFields(bytes);
         assertEquals(2, fields.size());
         assertEquals(1, fields.get(0).tag);
         assertEquals(0, fields.get(0).offset);
@@ -1312,16 +1312,16 @@ class GoldenTest {
         w.writeU32(2, Endian.Little);
         w.writeU32(1, Endian.Little);
         w.writeU8(8);
-        List<TaggedFieldInfo> oo = Framing.scanTaggedFields(w.toBytes());
+        List<ScribeTaggedFieldInfo> oo = ScribeFraming.scanTaggedFields(w.toBytes());
         assertEquals(2, oo.size());
         assertEquals(2, oo.get(1).tag);
         assertFalse(oo.get(1).complete);
 
-        List<TaggedFieldInfo> cut = Framing.scanTaggedFields(Arrays.copyOf(bytes, 18));
+        List<ScribeTaggedFieldInfo> cut = ScribeFraming.scanTaggedFields(Arrays.copyOf(bytes, 18));
         assertEquals(2, cut.size());
         assertFalse(cut.get(1).complete);
         assertEquals(2, cut.get(1).payloadLength);
-        assertTrue(Framing.scanTaggedFields(new byte[0]).isEmpty());
+        assertTrue(ScribeFraming.scanTaggedFields(new byte[0]).isEmpty());
     }
 
     // ---------------------------------------------------------------- JSON (fix153)
@@ -1409,7 +1409,7 @@ class GoldenTest {
         assertThrows(ScribeFormatException.class, () -> ScribeJson.serializeJson(target, nonFinite));
 
         ModelDef converted = ScribeModel.defineModel(new ModelDef("JsonConverted",
-                new FieldDef("Blob", 0, TypeOptions.bytes().withConverter(Converters.lz4Converter()))));
+                new FieldDef("Blob", 0, TypeOptions.bytes().withConverter(ScribeConverters.lz4Converter()))));
         LayoutTarget convertedTarget = LayoutTarget.ofModel(converted);
         assertThrows(ScribeFormatException.class, () -> ScribeJson.serializeJson(
                 convertedTarget, row("Blob", new byte[] { 1 })));

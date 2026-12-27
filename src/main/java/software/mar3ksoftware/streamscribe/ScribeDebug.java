@@ -344,7 +344,7 @@ public final class ScribeDebug {
         }
     }
 
-    private static String prefixNameOf(LengthPrefix prefix) {
+    private static String prefixNameOf(ScribeLengthPrefix prefix) {
         switch (prefix) {
             case VarUInt32: return "VarUInt32";
             case U8: return "U8";
@@ -355,7 +355,7 @@ public final class ScribeDebug {
         }
     }
 
-    private static String encodingNameOf(TextEncoding encoding) {
+    private static String encodingNameOf(ScribeTextEncoding encoding) {
         switch (encoding) {
             case Utf8: return "Utf8";
             case Ascii: return "Ascii";
@@ -478,9 +478,9 @@ public final class ScribeDebug {
 
     /** Wraps a walk failure; the top-level handler unwraps and classifies it. */
     private static final class FatalInspect extends RuntimeException {
-        final ScribeException cause;
+        final ScribeSerializationException cause;
 
-        FatalInspect(ScribeException cause) {
+        FatalInspect(ScribeSerializationException cause) {
             super(cause.getMessage(), cause);
             this.cause = cause;
         }
@@ -490,9 +490,9 @@ public final class ScribeDebug {
         return e instanceof FatalInspect ? (FatalInspect) e : new FatalInspect(asScribe(e));
     }
 
-    private static ScribeException asScribe(RuntimeException e) {
-        if (e instanceof ScribeException) {
-            return (ScribeException) e;
+    private static ScribeSerializationException asScribe(RuntimeException e) {
+        if (e instanceof ScribeSerializationException) {
+            return (ScribeSerializationException) e;
         }
         return new ScribeFormatException(String.valueOf(e.getMessage()));
     }
@@ -502,7 +502,7 @@ public final class ScribeDebug {
         final byte[] data;
         final ScribeOptions options;
         final StringBuilder output = new StringBuilder();
-        final List<InspectEntry> entries = new ArrayList<InspectEntry>();
+        final List<ScribeInspectEntry> entries = new ArrayList<ScribeInspectEntry>();
         int lines;
         boolean capped;
 
@@ -532,7 +532,7 @@ public final class ScribeDebug {
         void cap() {
             this.capped = true;
             this.output.append("<... truncated: too many entries>\n");
-            this.entries.add(new InspectEntry(-1, -1, "", "truncated: too many entries", null, true));
+            this.entries.add(new ScribeInspectEntry(-1, -1, "", "truncated: too many entries", null, true));
         }
 
         void line(int start, int end, String path, String description, String preview) {
@@ -544,7 +544,7 @@ public final class ScribeDebug {
                 return;
             }
             this.lines++;
-            this.entries.add(new InspectEntry(start, end, path, description, preview, false));
+            this.entries.add(new ScribeInspectEntry(start, end, path, description, preview, false));
             StringBuilder text = new StringBuilder();
             text.append(String.format("%04x..%04x  %s : %s", Integer.valueOf(start), Integer.valueOf(end), path, description));
             if (preview != null) {
@@ -567,7 +567,7 @@ public final class ScribeDebug {
                 return;
             }
             this.lines++;
-            this.entries.add(new InspectEntry(-1, -1, path, note, null, true));
+            this.entries.add(new ScribeInspectEntry(-1, -1, path, note, null, true));
             this.output.append("----..----  ").append(path).append(" : <").append(note).append(">\n");
         }
 
@@ -678,25 +678,25 @@ public final class ScribeDebug {
                     break;
                 }
                 if (field.when != null) {
-                    When.Condition condition;
+                    WhenCondition.Condition condition;
                     try {
-                        condition = When.parseWhen(field, model);
+                        condition = WhenCondition.parseWhen(field, model);
                     } catch (FatalInspect f) {
                         throw f;
                     } catch (RuntimeException e) {
                         throw wrap(e);
                     }
                     Map<String, Object> owner = ownerRow(fields, values);
-                    if (!When.evaluateWhen(condition, owner)) {
+                    if (!WhenCondition.evaluateWhen(condition, owner)) {
                         String canonical;
                         try {
-                            canonical = When.canonicalWhen(field, model);
+                            canonical = WhenCondition.canonicalWhen(field, model);
                         } catch (FatalInspect f) {
                             throw f;
                         } catch (RuntimeException e) {
                             throw wrap(e);
                         }
-                        String note = condition.op == When.Op.Truthy
+                        String note = condition.op == WhenCondition.Op.Truthy
                                 ? "absent: When '" + canonical + "' was not true"
                                 : "absent: condition '" + canonical + "' was not satisfied";
                         marker(path + "." + field.name, note);
@@ -754,7 +754,7 @@ public final class ScribeDebug {
 
             if (field.type.converterName != null && field.type.converter == null) {
                 int start = this.reader.position();
-                ScribeConverter converter = Converters.resolveNamed(
+                ScribeConverter converter = ScribeConverters.resolveNamed(
                         field.type.converterName, typeNameOfField(field), field.name);
                 Object value = converter.read(this.reader, ctx);
                 int end = this.reader.position();
@@ -774,8 +774,8 @@ public final class ScribeDebug {
             switch (field.type.kind) {
                 case Str: {
                     int start = this.reader.position();
-                    TextEncoding encoding = field.type.textEncoding != null
-                            ? field.type.textEncoding : TextEncoding.Utf8;
+                    ScribeTextEncoding encoding = field.type.textEncoding != null
+                            ? field.type.textEncoding : ScribeTextEncoding.Utf8;
                     String text;
                     if (field.type.fixedLength != null) {
                         byte[] payload = this.reader.readBytes(field.type.fixedLength.intValue());
@@ -903,9 +903,9 @@ public final class ScribeDebug {
                 }
                 case Str: {
                     int start = this.reader.position();
-                    TextEncoding encoding = element.textEncoding != null
-                            ? element.textEncoding : TextEncoding.Utf8;
-                    LengthPrefix prefix = TypeResolution.resolvePrefix(field.type, model);
+                    ScribeTextEncoding encoding = element.textEncoding != null
+                            ? element.textEncoding : ScribeTextEncoding.Utf8;
+                    ScribeLengthPrefix prefix = TypeResolution.resolvePrefix(field.type, model);
                     long count = this.reader.readLengthPrefix(prefix, endian);
                     byte[] payload = this.reader.readBytes((int) count);
                     String text = TextCodec.decodeString(payload, encoding, endian);
@@ -937,7 +937,7 @@ public final class ScribeDebug {
                 }
                 case Bytes: {
                     int start = this.reader.position();
-                    LengthPrefix prefix = TypeResolution.resolvePrefix(field.type, model);
+                    ScribeLengthPrefix prefix = TypeResolution.resolvePrefix(field.type, model);
                     long count = this.reader.readLengthPrefix(prefix, endian);
                     byte[] bytes = this.reader.readBytes((int) count);
                     int end = this.reader.position();
@@ -1060,9 +1060,9 @@ public final class ScribeDebug {
 
     private static final class InspectResult {
         final String text;
-        final List<InspectEntry> entries;
+        final List<ScribeInspectEntry> entries;
 
-        InspectResult(String text, List<InspectEntry> entries) {
+        InspectResult(String text, List<ScribeInspectEntry> entries) {
             this.text = text;
             this.entries = entries;
         }
@@ -1076,12 +1076,12 @@ public final class ScribeDebug {
         try {
             walk.plan(target, label, 0);
         } catch (FatalInspect f) {
-            ScribeException e = f.cause;
+            ScribeSerializationException e = f.cause;
             String msg = e.getMessage();
             if (msg.contains("Maximum deserialization depth") || msg.contains("Unknown union tag")) {
                 throw e;
             }
-            if (e instanceof ScribeTruncatedException) {
+            if (e instanceof ScribeTruncatedInputException) {
                 walk.marker(label, "truncated: " + msg);
                 incomplete = true;
             } else if (e instanceof ScribeFormatException && !msg.contains("exceeds the maximum")) {
@@ -1107,7 +1107,7 @@ public final class ScribeDebug {
 
     /** Decodes {@code bytes} as {@code target} and describes every member's
      *  byte span, encoding and decoded value (annotated hex-dump, LF endings).
-     *  Absent Optional/When members appear as {@code <absent: ...>} markers;
+     *  Absent Optional/WhenCondition members appear as {@code <absent: ...>} markers;
      *  truncated/malformed input ends the dump with a marker instead of
      *  throwing. Unknown union tags and depth violations throw. */
     public static String inspect(LayoutTarget target, byte[] bytes) {
@@ -1119,14 +1119,14 @@ public final class ScribeDebug {
         return inspectCore(target, bytes, options).text;
     }
 
-    /** The structured equivalent of {@link #inspect}: one {@link InspectEntry}
+    /** The structured equivalent of {@link #inspect}: one {@link ScribeInspectEntry}
      *  per member, in stream order, with markers for absent/truncated data. */
-    public static List<InspectEntry> inspectEntries(LayoutTarget target, byte[] bytes) {
+    public static List<ScribeInspectEntry> inspectEntries(LayoutTarget target, byte[] bytes) {
         return inspectCore(target, bytes, ScribeOptions.defaults()).entries;
     }
 
     /** {@link #inspectEntries} with explicit caps. */
-    public static List<InspectEntry> inspectEntriesWithOptions(LayoutTarget target, byte[] bytes, ScribeOptions options) {
+    public static List<ScribeInspectEntry> inspectEntriesWithOptions(LayoutTarget target, byte[] bytes, ScribeOptions options) {
         return inspectCore(target, bytes, options).entries;
     }
 }

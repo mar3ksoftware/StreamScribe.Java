@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
 /** Length framing for strings, blobs and collections (WIRE-SPEC section 5). */
-public enum LengthPrefix {
+public enum ScribeLengthPrefix {
     /** Variable-length unsigned 32-bit (7-bit groups) — the default. */
     VarUInt32,
     /** One unsigned byte (max 255). */
@@ -26,7 +26,7 @@ public enum LengthPrefix {
     }
 
     /** Parses a config name; returns {@code null} for unknown input. */
-    public static LengthPrefix parse(String s) {
+    public static ScribeLengthPrefix parse(String s) {
         if (s == null) {
             return null;
         }

@@ -9,7 +9,8 @@ import java.math.BigInteger;
  *  {@link Number}, {@link Boolean} or {@link Character} where an integral is
  *  expected), matching the other ports.
  *
- *  <p>Canonical read forms: bool→{@link Boolean}; byte/sbyte→{@link Byte};
+ *  <p>Canonical read forms: bool→{@link Boolean}; byte→{@link Integer}
+ *  (unsigned 0..255, so 255 does not wrap to -1); sbyte→{@link Byte};
  *  int16→{@link Short}; uint16/char→{@link Integer}/{@link Character};
  *  int32→{@link Integer}; uint32/int64/datetime/timespan→{@link Long};
  *  uint64→{@link BigInteger}; float16→{@link Float16}; float32→{@link Float};
@@ -200,7 +201,10 @@ public final class Primitives {
         }
         switch (scalar) {
             case Byte:
-                return Byte.valueOf((byte) r.readU8());
+                // Unsigned byte: canonical form is Integer 0..255
+                // (a Java Byte would wrap 255 to -1 and fail the
+                // unsigned range check on re-encode).
+                return Integer.valueOf(r.readU8());
             case SByte:
                 return Byte.valueOf(r.readI8());
             case Int16:
@@ -226,6 +230,7 @@ public final class Primitives {
     private static Object canonical(ScalarType scalar, BigInteger v) {
         switch (scalar) {
             case Byte:
+                return Integer.valueOf(v.intValue());
             case SByte:
                 return Byte.valueOf(v.byteValue());
             case Int16:

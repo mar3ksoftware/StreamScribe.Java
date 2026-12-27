@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
 /** Width of a frame's payload-length prefix. */
-public enum FrameLengthPrefix {
+public enum ScribeFrameLengthPrefix {
     /** One byte (max payload 255). */
     U8,
     /** Two bytes (max payload 65,535). */

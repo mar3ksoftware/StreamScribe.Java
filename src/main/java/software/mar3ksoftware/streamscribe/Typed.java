@@ -19,10 +19,10 @@ public final class Typed {
         /** Effective byte order. */
         public final Endian endian;
         /** Effective length prefix. */
-        public final LengthPrefix prefix;
+        public final ScribeLengthPrefix prefix;
 
         /** Creates an environment. */
-        public Env(Endian endian, LengthPrefix prefix) {
+        public Env(Endian endian, ScribeLengthPrefix prefix) {
             this.endian = endian;
             this.prefix = prefix;
         }
@@ -33,7 +33,7 @@ public final class Typed {
             return t.converter;
         }
         if (field != null && field.type.converterName != null) {
-            return Converters.resolveNamed(field.type.converterName, typeNameOf(t), field.name);
+            return ScribeConverters.resolveNamed(field.type.converterName, typeNameOf(t), field.name);
         }
         return null;
     }
@@ -94,7 +94,7 @@ public final class Typed {
                 } else {
                     s = String.valueOf(value);
                 }
-                TextEncoding encoding = t.textEncoding != null ? t.textEncoding : TextEncoding.Utf8;
+                ScribeTextEncoding encoding = t.textEncoding != null ? t.textEncoding : ScribeTextEncoding.Utf8;
                 byte[] payload = TextCodec.encodeString(s, encoding, endian);
                 writeFramed(writer, payload, t, env, endian, owner, field, label);
                 return;
@@ -122,7 +122,7 @@ public final class Typed {
                 } else {
                     throw new ScribeFormatException(label + " expects a List value");
                 }
-                LengthPrefix effectivePrefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
+                ScribeLengthPrefix effectivePrefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
                 if (field != null) {
                     if (field.type.fixedLength != null) {
                         int fixed = field.type.fixedLength.intValue();
@@ -208,7 +208,7 @@ public final class Typed {
                 return;
             }
         }
-        LengthPrefix prefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
+        ScribeLengthPrefix prefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
         writer.writeLengthPrefix(payload.length, prefix, endian);
         writer.writeBytes(payload);
     }
@@ -226,7 +226,7 @@ public final class Typed {
 
         switch (t.kind) {
             case Str: {
-                TextEncoding encoding = t.textEncoding != null ? t.textEncoding : TextEncoding.Utf8;
+                ScribeTextEncoding encoding = t.textEncoding != null ? t.textEncoding : ScribeTextEncoding.Utf8;
                 if (field != null && field.type.fixedLength != null) {
                     byte[] payload = reader.readBytes(field.type.fixedLength.intValue());
                     return decodeFixedText(payload, encoding);
@@ -243,7 +243,7 @@ public final class Typed {
                 return reader.readBytes((int) count);
             }
             case Array: {
-                LengthPrefix effectivePrefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
+                ScribeLengthPrefix effectivePrefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
                 long count;
                 if (field != null && field.type.fixedLength != null) {
                     count = field.type.fixedLength.longValue();
@@ -302,10 +302,10 @@ public final class Typed {
             }
             return c.longValue();
         }
-        LengthPrefix prefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
-        if (prefix == LengthPrefix.None) {
+        ScribeLengthPrefix prefix = t.lengthPrefix != null ? t.lengthPrefix : env.prefix;
+        if (prefix == ScribeLengthPrefix.None) {
             throw new ScribeFormatException(label
-                    + " uses LengthPrefix.None without FixedLength/CountFrom; its length cannot be framed.");
+                    + " uses ScribeLengthPrefix.None without FixedLength/CountFrom; its length cannot be framed.");
         }
         return reader.readLengthPrefix(prefix, endian);
     }
@@ -314,9 +314,9 @@ public final class Typed {
      *  (mirrors the .NET backend; zero padding is not part of the string).
      *  With no NUL present the whole payload is the string (the .NET-correct
      *  behavior; TypeScript/Go have a historical quirk returning "" there). */
-    public static String decodeFixedText(byte[] bytes, TextEncoding encoding) {
-        if (encoding == TextEncoding.Utf16Le || encoding == TextEncoding.Utf16Be) {
-            Endian endian = encoding == TextEncoding.Utf16Le ? Endian.Little : Endian.Big;
+    public static String decodeFixedText(byte[] bytes, ScribeTextEncoding encoding) {
+        if (encoding == ScribeTextEncoding.Utf16Le || encoding == ScribeTextEncoding.Utf16Be) {
+            Endian endian = encoding == ScribeTextEncoding.Utf16Le ? Endian.Little : Endian.Big;
             int end = bytes.length & ~1;
             int i = 0;
             while (i + 1 < bytes.length) {

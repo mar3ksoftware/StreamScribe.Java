@@ -6,7 +6,7 @@ import java.util.Map;
 
 /** Definition of an enum member type: encoded as its underlying integral
  *  type. {@code values} maps member names to values and is used to resolve
- *  {@code When} literals (e.g. {@code Mode == On}). */
+ *  {@code WhenCondition} literals (e.g. {@code Mode == On}). */
 public final class EnumDef {
     /** Stable (usually .NET full) type name used by layout hashing/schema export. */
     public final String name;

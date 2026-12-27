@@ -6,8 +6,8 @@ import java.util.Map;
 /** Conditional members (WIRE-SPEC section 8): {@code Member},
  *  {@code Member == literal}, {@code Member != literal} where literals are
  *  booleans, enum member names, or integers (decimal or {@code 0x} hex). */
-public final class When {
-    private When() {
+public final class WhenCondition {
+    private WhenCondition() {
     }
 
     /** The comparison operator of a {@code when} condition. */
@@ -156,7 +156,7 @@ public final class When {
         String sourceName = sourcePart.trim();
         if (sourceName.isEmpty() || !isIdentifier(sourceName)) {
             throw new ScribeFormatException(
-                    "Invalid When condition '" + raw + "' on member '" + field.name + "'.");
+                    "Invalid when condition '" + raw + "' on member '" + field.name + "'.");
         }
         FieldDef source = model.field(sourceName);
         if (source == null) {

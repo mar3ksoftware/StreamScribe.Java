@@ -76,7 +76,7 @@ public final class Layout {
         }
     }
 
-    private static int prefixInt(LengthPrefix prefix) {
+    private static int prefixInt(ScribeLengthPrefix prefix) {
         switch (prefix) {
             case None: return 1;
             case U8: return 2;
@@ -97,7 +97,7 @@ public final class Layout {
         }
     }
 
-    private static int encodingInt(TextEncoding encoding) {
+    private static int encodingInt(ScribeTextEncoding encoding) {
         switch (encoding) {
             case Utf8: return 0;
             case Ascii: return 1;
@@ -111,7 +111,7 @@ public final class Layout {
         }
     }
 
-    private static String encodingName(TextEncoding encoding) {
+    private static String encodingName(ScribeTextEncoding encoding) {
         switch (encoding) {
             case Utf8: return "Utf8";
             case Ascii: return "Ascii";
@@ -171,7 +171,7 @@ public final class Layout {
         String when;
         boolean optional;
         int padAfter;
-        TextEncoding textEncoding;
+        ScribeTextEncoding textEncoding;
         String converterSegment;
         String inlineConverter;
         boolean hasConverter;
@@ -229,12 +229,12 @@ public final class Layout {
         m.fixedLength = field.type.fixedLength == null ? 0 : field.type.fixedLength.intValue();
         if (m.kind == KIND_STRING || m.kind == KIND_BYTES) {
             m.prefixInt = m.fixedLength > 0
-                    ? prefixInt(LengthPrefix.None)
+                    ? prefixInt(ScribeLengthPrefix.None)
                     : prefixInt(TypeResolution.resolvePrefix(field.type, model));
         } else if (m.kind == KIND_ARRAY || m.kind == KIND_LIST) {
             m.prefixInt = prefixInt(TypeResolution.resolvePrefix(field.type, model));
         } else {
-            m.prefixInt = prefixInt(LengthPrefix.VarUInt32);
+            m.prefixInt = prefixInt(ScribeLengthPrefix.VarUInt32);
         }
 
         if (field.type.converterName != null) {
@@ -252,14 +252,14 @@ public final class Layout {
         m.countFrom = field.countFrom;
         if (field.when != null) {
             try {
-                m.when = When.canonicalWhen(field, model);
+                m.when = WhenCondition.canonicalWhen(field, model);
             } catch (RuntimeException e) {
                 m.when = "";
             }
         }
         m.optional = field.optional;
         m.padAfter = field.padAfter;
-        m.textEncoding = field.type.textEncoding != null ? field.type.textEncoding : TextEncoding.Utf8;
+        m.textEncoding = field.type.textEncoding != null ? field.type.textEncoding : ScribeTextEncoding.Utf8;
         m.inlineConverter = field.type.converterName;
         m.hasConverter = field.type.converter != null;
         return m;
@@ -282,7 +282,7 @@ public final class Layout {
 
     /** Stable 64-bit layout hash (16 lowercase hex chars) covering everything
      *  that affects wire bytes. Member names are excluded except
-     *  CountFrom/When targets. */
+     *  CountFrom/WhenCondition targets. */
     public static String layoutHash(LayoutTarget target) {
         StringBuilder out = new StringBuilder();
         out.append(target.name()).append(';');
@@ -409,7 +409,7 @@ public final class Layout {
                 } else if (m.hasConverter) {
                     details.append(", converter ").append(m.converterSegment);
                 }
-                if (m.textEncoding != TextEncoding.Utf8) {
+                if (m.textEncoding != ScribeTextEncoding.Utf8) {
                     details.append(", ").append(encodingName(m.textEncoding));
                 }
                 if (m.optional) {

@@ -95,7 +95,7 @@ public enum ScalarType {
         }
     }
 
-    /** True for integral scalars (enum underlyings, When/CountFrom sources). */
+    /** True for integral scalars (enum underlyings, WhenCondition/CountFrom sources). */
     public boolean isIntegral() {
         switch (this) {
             case Byte:

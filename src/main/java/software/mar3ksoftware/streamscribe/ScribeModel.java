@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Model definitions and the serialize/deserialize walk (WIRE-SPEC sections
- *  1, 6, 8, 10, 12): fields in ascending order, bit groups, When-gated
+ *  1, 6, 8, 10, 12): fields in ascending order, bit groups, WhenCondition-gated
  *  members, trailing Optionals, PadAfter, depth/length caps.
  *
  *  <p>A model instance ("row") is a {@code Map<String,Object>} keyed by member
@@ -81,7 +81,7 @@ public final class ScribeModel {
         }
     }
 
-    /** Validates a model definition (names, bit groups, When sources), sorts
+    /** Validates a model definition (names, bit groups, WhenCondition sources), sorts
      *  its fields, and returns the definition to pass to serialize/deserialize. */
     public static ModelDef defineModel(ModelDef def) {
         if (def.name == null || def.name.isEmpty()) {
@@ -100,7 +100,7 @@ public final class ScribeModel {
             }
             validateTypeReady(field.type, field.name);
             if (field.when != null) {
-                When.Condition condition = When.parseWhen(field, sortedModel);
+                WhenCondition.Condition condition = WhenCondition.parseWhen(field, sortedModel);
                 FieldDef source = sortedModel.field(condition.source);
                 int sourceOrder = source == null ? 0 : source.order;
                 if (sourceOrder >= field.order) {
@@ -177,8 +177,8 @@ public final class ScribeModel {
     private static void writeField(WireWriter writer, FieldDef field, Map<String, Object> row,
                                    ModelDef model, CodecContext ctx) {
         if (field.when != null) {
-            When.Condition condition = When.parseWhen(field, model);
-            if (!When.evaluateWhen(condition, row)) {
+            WhenCondition.Condition condition = WhenCondition.parseWhen(field, model);
+            if (!WhenCondition.evaluateWhen(condition, row)) {
                 return;
             }
         }
@@ -252,8 +252,8 @@ public final class ScribeModel {
             }
             FieldDef field = group.get(0);
             if (field.when != null) {
-                When.Condition condition = When.parseWhen(field, model);
-                if (!When.evaluateWhen(condition, row)) {
+                WhenCondition.Condition condition = WhenCondition.parseWhen(field, model);
+                if (!WhenCondition.evaluateWhen(condition, row)) {
                     row.put(field.name, TypeResolution.defaultValueFor(field.type));
                     gi++;
                     continue;

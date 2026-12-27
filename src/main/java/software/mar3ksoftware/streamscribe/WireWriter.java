@@ -255,7 +255,7 @@ public final class WireWriter {
     }
 
     /** Writes a length prefix for {@code len} in the given framing/endian. */
-    public void writeLengthPrefix(long len, LengthPrefix prefix, Endian e) {
+    public void writeLengthPrefix(long len, ScribeLengthPrefix prefix, Endian e) {
         switch (prefix) {
             case VarUInt32:
                 writeVarUint32(len);
@@ -317,14 +317,14 @@ public final class WireWriter {
     }
 
     /** Encodes and writes a prefixed string. */
-    public void writeString(String s, TextEncoding encoding, LengthPrefix prefix, Endian e) {
+    public void writeString(String s, ScribeTextEncoding encoding, ScribeLengthPrefix prefix, Endian e) {
         byte[] payload = TextCodec.encodeString(s, encoding, e);
         writeLengthPrefix(payload.length, prefix, e);
         writeBytes(payload);
     }
 
     /** Writes a prefixed byte blob. */
-    public void writeBlob(byte[] bytes, LengthPrefix prefix, Endian e) {
+    public void writeBlob(byte[] bytes, ScribeLengthPrefix prefix, Endian e) {
         writeLengthPrefix(bytes.length, prefix, e);
         writeBytes(bytes);
     }

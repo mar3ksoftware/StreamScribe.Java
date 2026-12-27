@@ -4,6 +4,45 @@ All notable changes to this jar are documented here. Versions are lockstep
 with the StreamScribe family (.NET source of truth, TypeScript, Python, Go,
 Dart, Java, Rust).
 
+## 3.3.1
+
+- **Breaking (naming alignment, see `CONVENTIONS.md`):** public types renamed to the canonical cross-language names: `Converters` → `ScribeConverters`, `FrameCompression` → `ScribeFrameCompression`, `FrameInfo` → `ScribeFrameInfo`, `FrameLengthPrefix` → `ScribeFrameLengthPrefix`, `Framing` → `ScribeFraming`, `FramingOptions` → `ScribeFramingOptions`, `InspectEntry` → `ScribeInspectEntry`, `LengthPrefix` → `ScribeLengthPrefix`, `TaggedField` → `ScribeTaggedField`, `TaggedFieldInfo` → `ScribeTaggedFieldInfo`, `TextEncoding` → `ScribeTextEncoding`, `ScribeTruncatedException` → `ScribeTruncatedInputException`, `ScribeException` → `ScribeSerializationException`. `writeFrame`/`readFrame` also became `writeMessageFrame`/`readMessageFrame`. The 3.3.0 names no longer exist; update references.
+- **Breaking (naming alignment):** also renamed `When` → `WhenCondition` to match the other ports.
+
+Pre-tag polish (same 3.3.1, nothing published yet):
+
+- **Baseline raised to Java 17** (`maven.compiler.release=17`; was 11).
+- **Records are first-class models**: annotate components with
+  `@ScribeField` (now also targeted at `PARAMETER`/`RECORD_COMPONENT`);
+  deserialization uses the canonical constructor (absent/skipped
+  components take type defaults, `Optional` components `Optional.empty()`).
+- **Sealed unions**: on a `sealed` root, permitted subtypes may carry
+  `@ScribeUnionCase(tag)` themselves (`type()` now defaults to `Void`
+  meaning the annotated subtype); sealed intermediates are walked,
+  every leaf must declare its tag, and explicit root cases must be
+  permitted subtypes — all validated at registration.
+
+Language-level annotation API (new): models can now be plain Java
+classes instead of row maps. `@ScribeSerializable` /
+`@ScribeField(order = …)` (with `type`, `endian`, `format`,
+`lengthPrefix`, `textEncoding`, `fixedLength`, `bitOffset`/`bitWidth`,
+`when`, `countFrom`, `optional`, `padAfter`), `@ScribeIgnore`,
+`@ScribeConverterAttribute` (registered name or converter class),
+`@ScribeUnionCase`/`@ScribeUnionCases`, `@ScribeEnum` and
+`@ScribeEnumValue`. `ScribeModels.serialize(pojo)` /
+`deserialize(Class, bytes)` (+ `WithOptions` variants, `modelDefFor`,
+`unionDefFor`, `toRow`/`fromRow`) builds and caches the validated
+`ModelDef` from the class hierarchy and converts POJO ↔ row over the
+existing codec — wire bytes are identical to the equivalent
+hand-built `defineModel` schema (asserted by `AnnotationModelTest`).
+Nested models, enums, collections/arrays, `Optional<T>` trailing
+members, unions and custom converters are supported; plain classes
+need a parameterless constructor for deserialization, records use
+their canonical constructor. A GraalVM
+native-image reflection config for the annotation types ships in the
+jar (user model classes still need their own registration — see
+README). No wire-format changes; golden vectors unchanged.
+
 ## 3.3.0
 
 First Java release — a complete, dependency-free port of the 3.3.0 feature set

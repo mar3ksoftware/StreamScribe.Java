@@ -1030,8 +1030,8 @@ public final class ScribeJson {
             String label = model.name + "." + field.name;
             throwIfConverter(field.type, label);
             if (field.when != null) {
-                When.Condition condition = When.parseWhen(field, model);
-                if (!When.evaluateWhen(condition, row)) {
+                WhenCondition.Condition condition = WhenCondition.parseWhen(field, model);
+                if (!WhenCondition.evaluateWhen(condition, row)) {
                     continue;
                 }
             }

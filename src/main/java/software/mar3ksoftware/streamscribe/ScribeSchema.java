@@ -1359,7 +1359,7 @@ public final class ScribeSchema {
         if (field.type.lengthPrefix != null) {
             parts.add("lengthPrefix: '" + field.type.lengthPrefix.wireName() + "'");
         }
-        if (field.type.textEncoding != null && field.type.textEncoding != TextEncoding.Utf8) {
+        if (field.type.textEncoding != null && field.type.textEncoding != ScribeTextEncoding.Utf8) {
             parts.add("textEncoding: '" + field.type.textEncoding.wireName() + "'");
         }
         if (field.type.fixedLength != null && field.type.fixedLength.intValue() != 0) {
@@ -1542,7 +1542,7 @@ public final class ScribeSchema {
         if (field.type.lengthPrefix != null) {
             options.add("length_prefix = \"" + field.type.lengthPrefix.wireName() + "\"");
         }
-        if (field.type.textEncoding != null && field.type.textEncoding != TextEncoding.Utf8) {
+        if (field.type.textEncoding != null && field.type.textEncoding != ScribeTextEncoding.Utf8) {
             options.add("text_encoding = \"" + field.type.textEncoding.wireName() + "\"");
         }
         if (field.type.fixedLength != null && field.type.fixedLength.intValue() != 0) {
@@ -1717,7 +1717,7 @@ public final class ScribeSchema {
         if (field.type.lengthPrefix != null) {
             tokens.add("prefix=" + field.type.lengthPrefix.wireName());
         }
-        if (field.type.textEncoding != null && field.type.textEncoding != TextEncoding.Utf8) {
+        if (field.type.textEncoding != null && field.type.textEncoding != ScribeTextEncoding.Utf8) {
             tokens.add("encoding=" + field.type.textEncoding.wireName());
         }
         if (field.type.endian == Endian.Big) {

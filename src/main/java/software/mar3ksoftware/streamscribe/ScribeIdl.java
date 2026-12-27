@@ -770,13 +770,13 @@ public final class ScribeIdl {
                             break;
                         case "prefix": {
                             String key = optValue.toLowerCase();
-                            LengthPrefix pfx;
+                            ScribeLengthPrefix pfx;
                             switch (key) {
-                                case "varuint32": pfx = LengthPrefix.VarUInt32; break;
-                                case "u8": pfx = LengthPrefix.U8; break;
-                                case "u16": pfx = LengthPrefix.U16; break;
-                                case "u32": pfx = LengthPrefix.U32; break;
-                                case "none": pfx = LengthPrefix.None; break;
+                                case "varuint32": pfx = ScribeLengthPrefix.VarUInt32; break;
+                                case "u8": pfx = ScribeLengthPrefix.U8; break;
+                                case "u16": pfx = ScribeLengthPrefix.U16; break;
+                                case "u32": pfx = ScribeLengthPrefix.U32; break;
+                                case "none": pfx = ScribeLengthPrefix.None; break;
                                 default:
                                     throw idlFail(field.line, "unknown prefix '" + optValue
                                             + "' on member '" + field.name + "'.");
@@ -786,20 +786,20 @@ public final class ScribeIdl {
                         }
                         case "encoding": {
                             String key = optValue.toLowerCase().replace("-", "");
-                            TextEncoding enc;
+                            ScribeTextEncoding enc;
                             switch (key) {
                                 case "utf8":
-                                    enc = TextEncoding.Utf8;
+                                    enc = ScribeTextEncoding.Utf8;
                                     break;
                                 case "ascii":
-                                    enc = TextEncoding.Ascii;
+                                    enc = ScribeTextEncoding.Ascii;
                                     break;
                                 case "latin1":
-                                    enc = TextEncoding.Latin1;
+                                    enc = ScribeTextEncoding.Latin1;
                                     break;
                                 case "utf16":
                                     enc = def.type.endian == Endian.Big
-                                            ? TextEncoding.Utf16Be : TextEncoding.Utf16Le;
+                                            ? ScribeTextEncoding.Utf16Be : ScribeTextEncoding.Utf16Le;
                                     break;
                                 default:
                                     throw idlFail(field.line, "unknown encoding '" + optValue

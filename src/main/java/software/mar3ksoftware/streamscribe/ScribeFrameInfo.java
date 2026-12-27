@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
-/** Information about one scanned frame ({@link Framing#scanFrames}). */
-public final class FrameInfo {
+/** Information about one scanned frame ({@link ScribeFraming#scanFrames}). */
+public final class ScribeFrameInfo {
     /** Zero-based frame index. */
     public final int index;
     /** Byte offset of the frame header. */
@@ -17,7 +17,7 @@ public final class FrameInfo {
     public final boolean complete;
 
     /** Creates a frame info record. */
-    public FrameInfo(int index, int offset, int payloadLength, int payloadOffset, int totalLength, boolean complete) {
+    public ScribeFrameInfo(int index, int offset, int payloadLength, int payloadOffset, int totalLength, boolean complete) {
         this.index = index;
         this.offset = offset;
         this.payloadLength = payloadLength;

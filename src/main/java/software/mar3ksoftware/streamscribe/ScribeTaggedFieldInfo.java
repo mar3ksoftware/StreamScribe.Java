@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
-/** Information about one scanned tagged field ({@link Framing#scanTaggedFields}). */
-public final class TaggedFieldInfo {
+/** Information about one scanned tagged field ({@link ScribeFraming#scanTaggedFields}). */
+public final class ScribeTaggedFieldInfo {
     /** The field tag (0 for a trailing partial header). */
     public final int tag;
     /** Byte offset of the field header. */
@@ -14,7 +14,7 @@ public final class TaggedFieldInfo {
     public final boolean complete;
 
     /** Creates a tagged field info record. */
-    public TaggedFieldInfo(int tag, int offset, int payloadLength, int payloadOffset, boolean complete) {
+    public ScribeTaggedFieldInfo(int tag, int offset, int payloadLength, int payloadOffset, boolean complete) {
         this.tag = tag;
         this.offset = offset;
         this.payloadLength = payloadLength;

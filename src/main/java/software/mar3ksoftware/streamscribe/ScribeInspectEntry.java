@@ -1,7 +1,7 @@
 package software.mar3ksoftware.streamscribe;
 
 /** One structured row of an inspect walk. */
-public final class InspectEntry {
+public final class ScribeInspectEntry {
     /** Byte offset where this entry starts, or -1 for markers. */
     public final long offset;
     /** End offset (exclusive), or -1 for markers. */
@@ -16,7 +16,7 @@ public final class InspectEntry {
     public final boolean isMarker;
 
     /** Creates an inspect entry. */
-    public InspectEntry(long offset, long endOffset, String path, String description, String preview, boolean isMarker) {
+    public ScribeInspectEntry(long offset, long endOffset, String path, String description, String preview, boolean isMarker) {
         this.offset = offset;
         this.endOffset = endOffset;
         this.path = path;

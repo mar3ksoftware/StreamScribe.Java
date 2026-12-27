@@ -14,7 +14,7 @@ public final class ModelDef {
     /** Model-wide default byte order (null = little). */
     public Endian defaultEndian;
     /** Model-wide default length prefix (null = VarUInt32). */
-    public LengthPrefix defaultLengthPrefix;
+    public ScribeLengthPrefix defaultLengthPrefix;
 
     /** Creates a model definition (fields are used as given). */
     public ModelDef(String name, List<FieldDef> fields) {
@@ -40,7 +40,7 @@ public final class ModelDef {
     }
 
     /** Sets the model-wide default length prefix. */
-    public ModelDef withDefaultLengthPrefix(LengthPrefix prefix) {
+    public ModelDef withDefaultLengthPrefix(ScribeLengthPrefix prefix) {
         this.defaultLengthPrefix = prefix;
         return this;
     }

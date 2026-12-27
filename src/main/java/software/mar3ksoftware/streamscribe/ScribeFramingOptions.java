@@ -2,45 +2,45 @@ package software.mar3ksoftware.streamscribe;
 
 /** Frame length-prefix options. Defaults ({@code u32}, little, no
  *  compression) produce frames byte-identical to earlier releases. */
-public final class FramingOptions {
+public final class ScribeFramingOptions {
     /** Length prefix width. */
-    public FrameLengthPrefix lengthPrefix = FrameLengthPrefix.U32;
+    public ScribeFrameLengthPrefix lengthPrefix = ScribeFrameLengthPrefix.U32;
     /** Byte order for u16/u32 prefixes. */
     public Endian endian = Endian.Little;
     /** Per-frame compression. */
-    public FrameCompression compression = FrameCompression.None;
+    public ScribeFrameCompression compression = ScribeFrameCompression.None;
     /** Maximum accepted frame payload length on read. */
     public long maxPayload = ScribeOptions.DEFAULT_MAX_ARRAY_LENGTH;
 
     /** Creates options with the default (u32/little/none) framing. */
-    public FramingOptions() {
+    public ScribeFramingOptions() {
     }
 
     /** The default options. */
-    public static FramingOptions defaults() {
-        return new FramingOptions();
+    public static ScribeFramingOptions defaults() {
+        return new ScribeFramingOptions();
     }
 
     /** Sets the prefix width. */
-    public FramingOptions withPrefix(FrameLengthPrefix prefix) {
+    public ScribeFramingOptions withPrefix(ScribeFrameLengthPrefix prefix) {
         this.lengthPrefix = prefix;
         return this;
     }
 
     /** Sets the byte order. */
-    public FramingOptions withEndian(Endian endian) {
+    public ScribeFramingOptions withEndian(Endian endian) {
         this.endian = endian;
         return this;
     }
 
     /** Sets compression. */
-    public FramingOptions withCompression(FrameCompression compression) {
+    public ScribeFramingOptions withCompression(ScribeFrameCompression compression) {
         this.compression = compression;
         return this;
     }
 
     /** Sets the read cap. */
-    public FramingOptions withMaxPayload(long max) {
+    public ScribeFramingOptions withMaxPayload(long max) {
         this.maxPayload = max;
         return this;
     }
