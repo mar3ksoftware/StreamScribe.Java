@@ -15,12 +15,21 @@ public final class Times {
     private Times() {
     }
 
-    /** Current wall-clock ticks (millisecond precision). */
+    /** Current wall-clock ticks (millisecond precision).
+     *
+     * @return the current local clock ticks (100ns since year 1)
+     */
     public static long currentClockTicks() {
         return System.currentTimeMillis() * 10_000L + EPOCH_TICKS_1970;
     }
 
-    /** Days from civil date (proleptic Gregorian), days since 0001-01-01. */
+    /** Days from civil date (proleptic Gregorian), days since 0001-01-01.
+     *
+     * @param y the year
+     * @param m the month (1-12)
+     * @param d the day of month
+     * @return days since 0001-01-01
+     */
     public static long daysFromCivil(long y, int m, int d) {
         long yy = m <= 2 ? y - 1 : y;
         long era = Math.floorDiv(yy, 400);
@@ -32,7 +41,11 @@ public final class Times {
         return daysSince1970 + 719162;
     }
 
-    /** Civil date {@code {year, month, day}} for a day count since 0001-01-01. */
+    /** Civil date {@code {year, month, day}} for a day count since 0001-01-01.
+     *
+     * @param daysSinceYear1 days since 0001-01-01
+     * @return {year, month, day}
+     */
     public static long[] civilFromDays(long daysSinceYear1) {
         long z = daysSinceYear1 - 719162 + 719468; // days since 0000-03-01
         long era = Math.floorDiv(z, 146097);
@@ -74,6 +87,9 @@ public final class Times {
     }
 
     /** Formats ticks as the invariant debug-preview text
+ *
+ * @param ticks the tick count to format
+ * @return the formatted date-time text
      *  {@code MM/dd/yyyy HH:mm:ss[.fffffff]}. */
     public static String formatDateTimeTicks(long ticks) {
         long[] p = splitTicks(ticks);
@@ -93,6 +109,9 @@ public final class Times {
     }
 
     /** Formats a TimeSpan tick count in .NET "c" (constant) format:
+ *
+ * @param ticks the tick count to format
+ * @return the formatted timespan text
      *  {@code [-][d.]hh:mm:ss[.fffffff]}. */
     public static String formatTimespanTicks(long ticks) {
         boolean negative = ticks < 0;
@@ -117,7 +136,11 @@ public final class Times {
         return sb.toString();
     }
 
-    /** Parses .NET "c"-format TimeSpan text into ticks. */
+    /** Parses .NET "c"-format TimeSpan text into ticks.
+     *
+     * @param text the timespan text to parse
+     * @return the tick count
+     */
     public static long parseTimespanTicks(String text) {
         String s = text.trim();
         long sign = 1;
@@ -183,6 +206,9 @@ public final class Times {
     }
 
     /** Formats ticks as ISO-8601 UTC with millisecond precision and {@code Z}
+ *
+ * @param ticks the tick count to format
+ * @return the ISO-8601 UTC text
      *  (the JSON projection form for {@code datetime}). */
     public static String formatDateTimeIsoUtc(long ticks) {
         long[] p = splitTicks(ticks);
@@ -202,12 +228,19 @@ public final class Times {
         return sb.toString();
     }
 
-    /** Parses an ISO-8601 UTC datetime ({@code ...Z}) into ticks. */
+    /** Parses an ISO-8601 UTC datetime ({@code ...Z}) into ticks.
+     *
+     * @param text the ISO-8601 UTC text to parse
+     * @return the tick count
+     */
     public static long parseDateTimeIsoUtc(String text) {
         return parseIsoWithOffset(text)[0];
     }
 
     /** Formats a DateTimeOffset in the JSON projection form: clock ISO
+ *
+ * @param dto the date-time with offset to format
+ * @return the JSON text form
      *  (millisecond precision) + {@code ±hh:mm}. */
     public static String formatDateTimeOffsetJson(ScribeDateTimeOffset dto) {
         long clock = dto.clockTicks();
@@ -221,7 +254,11 @@ public final class Times {
                 + sign + pad2(abs / 60) + ":" + pad2(abs % 60);
     }
 
-    /** Parses ISO-8601 datetime text with {@code Z} or {@code ±hh:mm} suffix. */
+    /** Parses ISO-8601 datetime text with {@code Z} or {@code ±hh:mm} suffix.
+     *
+     * @param text the date-time-with-offset text to parse
+     * @return the parsed date-time with offset
+     */
     public static ScribeDateTimeOffset parseDateTimeOffsetText(String text) {
         long[] parsed = parseIsoWithOffset(text);
         return ScribeDateTimeOffset.fromClock(parsed[0], (int) parsed[1]);

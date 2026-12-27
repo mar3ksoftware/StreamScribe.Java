@@ -16,7 +16,14 @@ public final class ScribeDecimal {
     private ScribeDecimal() {
     }
 
-    /** Builds a decimal from the four wire words. */
+    /** Builds a decimal from the four wire words.
+     *
+     * @param lo the low 32 bits of the mantissa
+     * @param mid the middle 32 bits of the mantissa
+     * @param hi the high 32 bits of the mantissa
+     * @param flags the sign/scale flag word
+     * @return the decimal value
+     */
     public static BigDecimal fromBits(long lo, long mid, long hi, long flags) {
         BigInteger mantissa = BigInteger.valueOf(lo & 0xffffffffL)
                 .add(BigInteger.valueOf(mid & 0xffffffffL).shiftLeft(32))
@@ -31,6 +38,9 @@ public final class ScribeDecimal {
 
     /** The four wire words ({@code lo, mid, hi, flags}) for a value, rounding
      *  half-even to scale 28 when the value carries excess precision (like
+     *
+     * @param value the decimal value to decompose
+     * @return {lo, mid, hi, flags}
      *  a .NET decimal conversion). */
     public static long[] toBits(BigDecimal value) {
         // Guard the exponent before any 10^n work: a hostile "1e999999999"
@@ -60,6 +70,9 @@ public final class ScribeDecimal {
 
     /** Parses a decimal string such as {@code "123.450"}, {@code "-0.001"} or
      *  {@code "1.2e3"}, applying .NET range/scale rules (trailing scale is
+     *
+     * @param text the decimal text to parse
+     * @return the parsed decimal value
      *  preserved: {@code "1.230"} keeps scale 3). */
     public static BigDecimal parse(String text) {
         if (text == null) {

@@ -9,24 +9,37 @@ public final class InteractivePointer {
     private long startBound;
     private long stopBound;
 
-    /** A pointer at {@code start} confined to {@code [start, stop]}. */
+    /** A pointer at {@code start} confined to {@code [start, stop]}.
+     *
+     * @param start the start of the valid range
+     * @param stop the end of the valid range (inclusive)
+     */
     public InteractivePointer(long start, long stop) {
         this.current = start;
         this.startBound = start;
         this.stopBound = stop;
     }
 
-    /** Current position. */
+    /** Current position.
+     *
+     * @return the current offset
+     */
     public long current() {
         return this.current;
     }
 
-    /** Start (lower) boundary. */
+    /** Start (lower) boundary.
+     *
+     * @return the start of the valid range
+     */
     public long start() {
         return this.startBound;
     }
 
-    /** Stop (upper) boundary. */
+    /** Stop (upper) boundary.
+     *
+     * @return the end of the valid range
+     */
     public long stop() {
         return this.stopBound;
     }
@@ -51,12 +64,18 @@ public final class InteractivePointer {
         projected(-1, false);
     }
 
-    /** Moves by a signed offset. */
+    /** Moves by a signed offset.
+     *
+     * @param offset the offset to set (relative to start)
+     */
     public void setOffset(long offset) {
         projected(offset, false);
     }
 
-    /** Sets the absolute position. */
+    /** Sets the absolute position.
+     *
+     * @param position the absolute position to set
+     */
     public void setPosition(long position) {
         projected(position, true);
     }
@@ -69,20 +88,30 @@ public final class InteractivePointer {
         }
     }
 
-    /** Changes both boundaries; the current position must stay inside. */
+    /** Changes both boundaries; the current position must stay inside.
+     *
+     * @param start the new start of the valid range
+     * @param stop the new end of the valid range
+     */
     public void setBoundaries(long start, long stop) {
         validateBoundaries(start, stop);
         this.startBound = start;
         this.stopBound = stop;
     }
 
-    /** Changes the start boundary. */
+    /** Changes the start boundary.
+     *
+     * @param start the new start of the valid range
+     */
     public void setStartBoundary(long start) {
         validateBoundaries(start, this.stopBound);
         this.startBound = start;
     }
 
-    /** Changes the stop boundary. */
+    /** Changes the stop boundary.
+     *
+     * @param stop the new end of the valid range
+     */
     public void setStopBoundary(long stop) {
         validateBoundaries(this.startBound, stop);
         this.stopBound = stop;

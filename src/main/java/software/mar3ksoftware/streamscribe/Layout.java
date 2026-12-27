@@ -132,7 +132,11 @@ public final class Layout {
         return clrScalar(ScalarType.Int32);
     }
 
-    /** Stable .NET-style type name of a field's element/member type. */
+    /** Stable .NET-style type name of a field's element/member type.
+     *
+     * @param t the type options to name
+     * @return the stable schema type name for t
+     */
     public static String stableTypeName(TypeOptions t) {
         switch (t.kind) {
             case Str:
@@ -155,6 +159,7 @@ public final class Layout {
         }
     }
 
+    /** A schema member with its type options resolved to layout primitives. */
     static final class ResolvedMember {
         int kind;
         String memberType;
@@ -282,6 +287,9 @@ public final class Layout {
 
     /** Stable 64-bit layout hash (16 lowercase hex chars) covering everything
      *  that affects wire bytes. Member names are excluded except
+     *
+     * @param target the layout target to hash
+     * @return the layout hash hex string
      *  CountFrom/WhenCondition targets. */
     public static String layoutHash(LayoutTarget target) {
         StringBuilder out = new StringBuilder();
@@ -321,12 +329,19 @@ public final class Layout {
         return fnv1a64(out.toString());
     }
 
-    /** Alias matching the .NET {@code ScribeProtocol.Fingerprint} name. */
+    /** Alias matching the .NET {@code ScribeProtocol.Fingerprint} name.
+     *
+     * @param target the layout target to fingerprint
+     * @return the layout fingerprint hex string
+     */
     public static String fingerprint(LayoutTarget target) {
         return layoutHash(target);
     }
 
     /** Throws {@link ScribeHandshakeException} when the remote fingerprint
+ *
+ * @param target the local layout target
+ * @param remoteFingerprint the remote layout fingerprint to compare with
      *  differs from the local definition's — the peer speaks another protocol version. */
     public static void ensureCompatible(LayoutTarget target, String remoteFingerprint) {
         String local = layoutHash(target);
@@ -357,7 +372,11 @@ public final class Layout {
         return 64;
     }
 
-    /** Human-readable resolved wire layout, mirroring {@code ScribeDebug.DumpLayout}. */
+    /** Human-readable resolved wire layout, mirroring {@code ScribeDebug.DumpLayout}.
+     *
+     * @param target the layout target to dump
+     * @return the human-readable layout text
+     */
     public static String dumpLayout(LayoutTarget target) {
         List<String> lines = new ArrayList<String>();
         if (!target.isModel()) {

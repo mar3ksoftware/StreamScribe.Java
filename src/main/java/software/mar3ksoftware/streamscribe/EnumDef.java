@@ -15,13 +15,22 @@ public final class EnumDef {
     /** Member name to value map (insertion ordered, mutable). */
     public final Map<String, BigInteger> values = new LinkedHashMap<String, BigInteger>();
 
-    /** Creates an enum definition with no named values. */
+    /** Creates an enum definition with no named values.
+     *
+     * @param name the enum name (may be null)
+     * @param underlying the underlying scalar kind
+     */
     public EnumDef(String name, ScalarType underlying) {
         this.name = name == null ? "" : name;
         this.underlying = underlying;
     }
 
-    /** Creates an enum definition with the given values. */
+    /** Creates an enum definition with the given values.
+     *
+     * @param name the enum name (may be null)
+     * @param underlying the underlying scalar kind
+     * @param values the member-name to wire-code mapping
+     */
     public EnumDef(String name, ScalarType underlying, Map<String, BigInteger> values) {
         this.name = name == null ? "" : name;
         this.underlying = underlying;
@@ -30,7 +39,12 @@ public final class EnumDef {
         }
     }
 
-    /** Adds (or replaces) a named value; returns this for chaining. */
+    /** Adds (or replaces) a named value; returns this for chaining.
+     *
+     * @param member the enum member name
+     * @param value the member's wire code
+     * @return this enum definition with the member added
+     */
     public EnumDef withValue(String member, long value) {
         this.values.put(member, BigInteger.valueOf(value));
         return this;

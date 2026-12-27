@@ -156,11 +156,21 @@ public final class ScribeDebug {
     /** Dumps the wire baseline for protocol entry points: one sorted line per
      *  member ({@code Type.Member: Order}) and per union case
      *  ({@code Type#tag: Case}), with nested and case types followed
+     *
+     * @param roots the layout targets to dump
+     * @return the baseline text (LF endings, no trailing newline)
      *  transitively. LF endings, no trailing newline. */
     public static String dumpBaseline(List<LayoutTarget> roots) {
         List<LayoutTarget> ordered = collectBaselinePlans(roots);
         ordered.sort(new Comparator<LayoutTarget>() {
             @Override
+            /**
+             * Compares layout targets by name.
+             *
+             * @param a the first layout target
+             * @param b the second layout target
+             * @return a negative, zero, or positive value as a's name orders before, equal to, or after b's
+             */
             public int compare(LayoutTarget a, LayoutTarget b) {
                 return a.name().compareTo(b.name());
             }
@@ -177,6 +187,13 @@ public final class ScribeDebug {
                 List<FieldDef> members = ScribeModel.sortFields(plan.model.fields);
                 members.sort(new Comparator<FieldDef>() {
                     @Override
+                    /**
+                     * Compares fields by (order, name).
+                     *
+                     * @param a the first field
+                     * @param b the second field
+                     * @return a negative, zero, or positive value as a orders before, equal to, or after b
+                     */
                     public int compare(FieldDef a, FieldDef b) {
                         int c = Integer.compare(a.order, b.order);
                         return c != 0 ? c : a.name.compareTo(b.name);
@@ -201,6 +218,9 @@ public final class ScribeDebug {
     /** Verifies a checked-in baseline against the current models. Removing a
      *  type or member, renumbering, changing a union case set, or adding a
      *  required member throws; adding an optional member and new model types
+     *
+     * @param baselineText the baseline text to verify against
+     * @param roots the layout targets to verify
      *  are allowed. */
     public static void verifyBaseline(String baselineText, List<LayoutTarget> roots) {
         Map<String, BaselineEntry> baseline = parseBaseline(baselineText);
@@ -264,6 +284,10 @@ public final class ScribeDebug {
     }
 
     /** Checks whether two saved baselines record the same member orders and
+ *
+ * @param expected the expected baseline text
+ * @param actual the actual baseline text
+ * @return true if the baselines are identical
      *  union case sets (ignores line order and comments). */
     public static boolean baselinesMatch(String expected, String actual) {
         Map<String, BaselineEntry> left = parseBaseline(expected);
@@ -1109,23 +1133,43 @@ public final class ScribeDebug {
      *  byte span, encoding and decoded value (annotated hex-dump, LF endings).
      *  Absent Optional/WhenCondition members appear as {@code <absent: ...>} markers;
      *  truncated/malformed input ends the dump with a marker instead of
+     *
+     * @param target the model type to inspect
+     * @param bytes the encoded bytes to inspect
+     * @return the human-readable inspection text
      *  throwing. Unknown union tags and depth violations throw. */
     public static String inspect(LayoutTarget target, byte[] bytes) {
         return inspectCore(target, bytes, ScribeOptions.defaults()).text;
     }
 
-    /** {@link #inspect} with explicit caps. */
+    /** {@link #inspect} with explicit caps.
+     *
+     * @param target the model type to inspect
+     * @param bytes the encoded bytes to inspect
+     * @param options codec options
+     * @return the human-readable inspection text
+     */
     public static String inspectWithOptions(LayoutTarget target, byte[] bytes, ScribeOptions options) {
         return inspectCore(target, bytes, options).text;
     }
 
     /** The structured equivalent of {@link #inspect}: one {@link ScribeInspectEntry}
+ *
+ * @param target the model type to inspect
+ * @param bytes the encoded bytes to inspect
+ * @return one entry per member/field encountered
      *  per member, in stream order, with markers for absent/truncated data. */
     public static List<ScribeInspectEntry> inspectEntries(LayoutTarget target, byte[] bytes) {
         return inspectCore(target, bytes, ScribeOptions.defaults()).entries;
     }
 
-    /** {@link #inspectEntries} with explicit caps. */
+    /** {@link #inspectEntries} with explicit caps.
+     *
+     * @param target the model type to inspect
+     * @param bytes the encoded bytes to inspect
+     * @param options codec options
+     * @return one entry per member/field encountered
+     */
     public static List<ScribeInspectEntry> inspectEntriesWithOptions(LayoutTarget target, byte[] bytes, ScribeOptions options) {
         return inspectCore(target, bytes, options).entries;
     }

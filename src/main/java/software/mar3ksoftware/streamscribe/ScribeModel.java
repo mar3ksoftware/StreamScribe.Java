@@ -18,11 +18,22 @@ public final class ScribeModel {
     private ScribeModel() {
     }
 
-    /** Fields sorted by (order, bitOffset). */
+    /** Fields sorted by (order, bitOffset).
+     *
+     * @param fields the fields to sort
+     * @return a new list sorted by (order, bitOffset)
+     */
     public static List<FieldDef> sortFields(List<FieldDef> fields) {
         List<FieldDef> out = new ArrayList<FieldDef>(fields);
         out.sort(new Comparator<FieldDef>() {
             @Override
+            /**
+             * Compares fields by (order, bitOffset).
+             *
+             * @param a the first field
+             * @param b the second field
+             * @return a negative, zero, or positive value as a orders before, equal to, or after b
+             */
             public int compare(FieldDef a, FieldDef b) {
                 int c = Integer.compare(a.order, b.order);
                 if (c != 0) {
@@ -37,6 +48,9 @@ public final class ScribeModel {
     }
 
     /** Groups consecutive same-order bit fields (a group is a bit group when
+ *
+ * @param fields the sorted fields to group
+ * @return the fields partitioned into consecutive same-order groups
      *  it has more than one member or its single member carries a bit width). */
     public static List<List<FieldDef>> groupFields(List<FieldDef> fields) {
         List<List<FieldDef>> groups = new ArrayList<List<FieldDef>>();
@@ -82,6 +96,9 @@ public final class ScribeModel {
     }
 
     /** Validates a model definition (names, bit groups, WhenCondition sources), sorts
+ *
+ * @param def the model definition to validate and register
+ * @return the registered model definition
      *  its fields, and returns the definition to pass to serialize/deserialize. */
     public static ModelDef defineModel(ModelDef def) {
         if (def.name == null || def.name.isEmpty()) {
@@ -192,7 +209,13 @@ public final class ScribeModel {
         }
     }
 
-    /** Writes a whole model value to a writer (depth-checked). */
+    /** Writes a whole model value to a writer (depth-checked).
+     *
+     * @param writer the writer to write to
+     * @param model the model definition
+     * @param row the model row to write
+     * @param ctx the codec context
+     */
     public static void writeModel(WireWriter writer, ModelDef model, Map<String, Object> row, CodecContext ctx) {
         if (ctx.depth > ctx.options.maxDepth) {
             throw new ScribeFormatException("Model '" + model.name
@@ -207,34 +230,67 @@ public final class ScribeModel {
         }
     }
 
-    /** Serializes a row against a model definition to wire bytes. */
+    /** Serializes a row against a model definition to wire bytes.
+     *
+     * @param model the model definition
+     * @param row the model row to serialize
+     * @return the encoded model bytes
+     */
     public static byte[] serialize(ModelDef model, Map<String, Object> row) {
         return serializeWithOptions(model, row, ScribeOptions.defaults());
     }
 
-    /** Serializes with explicit caps. */
+    /** Serializes with explicit caps.
+     *
+     * @param model the model definition
+     * @param row the model row to serialize
+     * @param options codec options
+     * @return the encoded model bytes
+     */
     public static byte[] serializeWithOptions(ModelDef model, Map<String, Object> row, ScribeOptions options) {
         WireWriter writer = new WireWriter();
         writeModel(writer, model, row, CodecContext.withOptions(options));
         return writer.toBytes();
     }
 
-    /** Serializes into an existing {@link WireWriter} at its current end. */
+    /** Serializes into an existing {@link WireWriter} at its current end.
+     *
+     * @param writer the writer (WireWriter or MutableStream) to write to
+     * @param model the model definition
+     * @param row the model row to write
+     * @param options codec options
+     */
     public static void writeObject(WireWriter writer, ModelDef model, Map<String, Object> row, ScribeOptions options) {
         writeModel(writer, model, row, CodecContext.withOptions(options));
     }
 
-    /** Serializes into an existing {@link WireWriter} with default caps. */
+    /** Serializes into an existing {@link WireWriter} with default caps.
+     *
+     * @param writer the writer (WireWriter or MutableStream) to write to
+     * @param model the model definition
+     * @param row the model row to write
+     */
     public static void writeObject(WireWriter writer, ModelDef model, Map<String, Object> row) {
         writeObject(writer, model, row, ScribeOptions.defaults());
     }
 
-    /** Exact wire size (serializes into a scratch buffer and measures). */
+    /** Exact wire size (serializes into a scratch buffer and measures).
+     *
+     * @param model the model definition
+     * @param row the model row
+     * @return the exact wire size in bytes
+     */
     public static int serializedSize(ModelDef model, Map<String, Object> row) {
         return serialize(model, row).length;
     }
 
-    /** Reads a whole model value from a reader (depth-checked). */
+    /** Reads a whole model value from a reader (depth-checked).
+     *
+     * @param reader the reader to read from
+     * @param model the model definition
+     * @param ctx the codec context
+     * @return the decoded model row
+     */
     public static Map<String, Object> readModel(WireReader reader, ModelDef model, CodecContext ctx) {
         if (ctx.depth > ctx.options.maxDepth) {
             throw new ScribeFormatException("Model '" + model.name
@@ -280,23 +336,45 @@ public final class ScribeModel {
         return row;
     }
 
-    /** Deserializes wire bytes against a model definition. */
+    /** Deserializes wire bytes against a model definition.
+     *
+     * @param model the model definition
+     * @param bytes the encoded model bytes
+     * @return the decoded model row
+     */
     public static Map<String, Object> deserialize(ModelDef model, byte[] bytes) {
         return deserializeWithOptions(model, bytes, ScribeOptions.defaults());
     }
 
-    /** Deserializes with explicit caps (the reader cap comes from {@code options}). */
+    /** Deserializes with explicit caps (the reader cap comes from {@code options}).
+     *
+     * @param model the model definition
+     * @param bytes the encoded model bytes
+     * @param options codec options
+     * @return the decoded model row
+     */
     public static Map<String, Object> deserializeWithOptions(ModelDef model, byte[] bytes, ScribeOptions options) {
         WireReader reader = new WireReader(bytes, options.maxArrayLength);
         return readObject(reader, model, options);
     }
 
-    /** Deserializes from an existing reader at its current cursor. */
+    /** Deserializes from an existing reader at its current cursor.
+     *
+     * @param reader the reader (WireReader or ImmutableStream) to read from
+     * @param model the model definition
+     * @param options codec options
+     * @return the decoded model row
+     */
     public static Map<String, Object> readObject(WireReader reader, ModelDef model, ScribeOptions options) {
         return readModel(reader, model, CodecContext.withOptions(options));
     }
 
-    /** Deserializes from an existing reader with default caps. */
+    /** Deserializes from an existing reader with default caps.
+     *
+     * @param reader the reader (WireReader or ImmutableStream) to read from
+     * @param model the model definition
+     * @return the decoded model row
+     */
     public static Map<String, Object> readObject(WireReader reader, ModelDef model) {
         return readObject(reader, model, ScribeOptions.defaults());
     }

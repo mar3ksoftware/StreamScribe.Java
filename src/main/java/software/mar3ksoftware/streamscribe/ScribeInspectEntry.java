@@ -15,7 +15,15 @@ public final class ScribeInspectEntry {
     /** Whether this entry is a marker rather than a decoded member. */
     public final boolean isMarker;
 
-    /** Creates an inspect entry. */
+    /** Creates an inspect entry.
+     *
+     * @param offset the member start offset
+     * @param endOffset the member end offset (exclusive)
+     * @param path the member path (for example "Inner.X")
+     * @param description the member description
+     * @param preview the decoded value preview, or null
+     * @param isMarker whether this entry is a marker (not a value)
+     */
     public ScribeInspectEntry(long offset, long endOffset, String path, String description, String preview, boolean isMarker) {
         this.offset = offset;
         this.endOffset = endOffset;

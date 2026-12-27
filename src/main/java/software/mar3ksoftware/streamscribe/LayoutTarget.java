@@ -13,22 +13,36 @@ public final class LayoutTarget {
         this.union = union;
     }
 
-    /** A model target. */
+    /** A model target.
+     *
+     * @param model the model definition
+     * @return a layout target wrapping model
+     */
     public static LayoutTarget ofModel(ModelDef model) {
         return new LayoutTarget(model, null);
     }
 
-    /** A union target. */
+    /** A union target.
+     *
+     * @param union the union definition
+     * @return a layout target wrapping union
+     */
     public static LayoutTarget ofUnion(UnionDef union) {
         return new LayoutTarget(null, union);
     }
 
-    /** True for model targets. */
+    /** True for model targets.
+     *
+     * @return true if this target is a model
+     */
     public boolean isModel() {
         return this.model != null;
     }
 
-    /** The definition's name. */
+    /** The definition's name.
+     *
+     * @return the model or union name
+     */
     public String name() {
         return this.model != null ? this.model.name : this.union.name;
     }

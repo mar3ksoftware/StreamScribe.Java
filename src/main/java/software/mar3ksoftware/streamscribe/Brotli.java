@@ -23,6 +23,10 @@ public final class Brotli {
     }
 
     /** Builds the Brotli converter around an optional caller-supplied codec
+ *
+ * @param maxArrayLength the maximum decompressed length accepted
+ * @param codec the Brotli codec to use
+ * @return a converter using codec
      *  ({@code null} = no codec; writes then fail clearly). */
     public static ScribeConverter makeBrotliConverter(int maxArrayLength, Codec codec) {
         return new BrotliConverter(maxArrayLength, codec);
@@ -35,13 +39,22 @@ public final class Brotli {
         /** The caller-supplied codec, if any. */
         public final Codec codec;
 
-        /** Creates a converter. */
+        /** Creates a converter.
+         *
+         * @param maxArrayLength the maximum decompressed length accepted
+         * @param codec the Brotli codec to use
+         */
         public BrotliConverter(int maxArrayLength, Codec codec) {
             this.maxArrayLength = maxArrayLength;
             this.codec = codec;
         }
 
         @Override
+        /**
+         * The converter's full name.
+         *
+         * @return the converter name
+         */
         public String name() {
             return "StreamScribe.Serialization.ScribeBrotliConverter";
         }
@@ -55,6 +68,13 @@ public final class Brotli {
         }
 
         @Override
+        /**
+         * Compresses and writes the bytes value.
+         *
+         * @param writer the writer to write to
+         * @param value the byte[] value to compress
+         * @param ctx the converter context
+         */
         public void write(WireWriter writer, Object value, ConverterContext ctx) {
             byte[] payload;
             if (value == null) {
@@ -78,6 +98,13 @@ public final class Brotli {
         }
 
         @Override
+        /**
+         * Decompresses and reads the bytes value.
+         *
+         * @param reader the reader to read from
+         * @param ctx the converter context
+         * @return the decompressed byte[] value
+         */
         public Object read(WireReader reader, ConverterContext ctx) {
             long length = reader.readVarUint32();
             if (length > this.maxArrayLength) {

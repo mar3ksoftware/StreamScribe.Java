@@ -11,7 +11,11 @@ public final class Bitfields {
     private Bitfields() {
     }
 
-    /** The scalar a bit field is packed as (enum → underlying; bool → bool). */
+    /** The scalar a bit field is packed as (enum → underlying; bool → bool).
+     *
+     * @param field the bit-field member definition
+     * @return the scalar kind the field packs as
+     */
     public static ScalarType bitfieldScalar(FieldDef field) {
         switch (field.type.kind) {
             case Scalar:
@@ -32,7 +36,11 @@ public final class Bitfields {
                 || s == ScalarType.Int32 || s == ScalarType.Int64;
     }
 
-    /** The packed unit width in bits for a group (8/16/32/64). */
+    /** The packed unit width in bits for a group (8/16/32/64).
+     *
+     * @param group the same-order bit-field group
+     * @return the total width of the packed unit in bits
+     */
     public static int unitBits(List<FieldDef> group) {
         int maxEnd = 0;
         for (FieldDef f : group) {
@@ -52,7 +60,13 @@ public final class Bitfields {
         return 64;
     }
 
-    /** Packs a group of same-order bit fields into one unit and writes it. */
+    /** Packs a group of same-order bit fields into one unit and writes it.
+     *
+     * @param writer the writer to pack into
+     * @param group the same-order bit-field group
+     * @param row the model row holding the field values
+     * @param model the owning model definition
+     */
     public static void writeBitGroup(WireWriter writer, List<FieldDef> group,
                                      Map<String, Object> row, ModelDef model) {
         Endian endian = TypeResolution.resolveEndian(group.get(0).type, model);
@@ -113,6 +127,11 @@ public final class Bitfields {
     }
 
     /** Reads one packed unit and distributes its members into {@code row}
+ *
+ * @param reader the reader to unpack from
+ * @param group the same-order bit-field group
+ * @param model the owning model definition
+ * @param row the row to fill with the unpacked values
      *  (sign-extending signed members). */
     public static void readBitGroup(WireReader reader, List<FieldDef> group,
                                     ModelDef model, Map<String, Object> row) {
@@ -175,7 +194,11 @@ public final class Bitfields {
         }
     }
 
-    /** Validates a bit-field member's offset/width and option combination. */
+    /** Validates a bit-field member's offset/width and option combination.
+     *
+     * @param field the bit-field member to validate
+     * @param modelName the owning model name (for error messages)
+     */
     public static void validateBitField(FieldDef field, String modelName) {
         int width = field.bitWidth == null ? 0 : field.bitWidth.intValue();
         int offset = field.bitOffset == null ? 0 : field.bitOffset.intValue();

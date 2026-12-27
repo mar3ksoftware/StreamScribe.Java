@@ -59,12 +59,19 @@ public final class ScribeModels {
 
     // ------------------------------------------------------------------ API
 
-    /** The validated {@link ModelDef} derived from an annotated class. */
+    /** The validated {@link ModelDef} derived from an annotated class.
+     *
+     * @param type the annotated model class
+     * @return the validated model definition for type
+     */
     public static ModelDef modelDefFor(Class<?> type) {
         return registered(type).modelDef;
     }
 
     /** The {@link UnionDef} derived from an abstract root class carrying
+ *
+ * @param rootType the annotated union root class
+ * @return the validated union definition for rootType
      *  {@link ScribeUnionCase} declarations. */
     public static UnionDef unionDefFor(Class<?> rootType) {
         synchronized (BUILD_LOCK) {
@@ -77,7 +84,11 @@ public final class ScribeModels {
         }
     }
 
-    /** Serializes an annotated instance to wire bytes. */
+    /** Serializes an annotated instance to wire bytes.
+     *
+     * @param instance the model instance (POJO) to serialize
+     * @return the encoded model bytes
+     */
     public static byte[] serialize(Object instance) {
         if (instance == null) {
             throw new ScribeFormatException(
@@ -87,7 +98,12 @@ public final class ScribeModels {
         return ScribeModel.serialize(reg.modelDef, toRow(reg, instance));
     }
 
-    /** Serializes with explicit caps. */
+    /** Serializes with explicit caps.
+     *
+     * @param instance the model instance (POJO) to serialize
+     * @param options codec options
+     * @return the encoded model bytes
+     */
     public static byte[] serializeWithOptions(Object instance, ScribeOptions options) {
         if (instance == null) {
             throw new ScribeFormatException(
@@ -97,7 +113,12 @@ public final class ScribeModels {
         return ScribeModel.serializeWithOptions(reg.modelDef, toRow(reg, instance), options);
     }
 
-    /** Deserializes wire bytes into a new annotated instance. */
+    /** Deserializes wire bytes into a new annotated instance.
+     *
+     * @param type the annotated model class to deserialize as
+     * @param bytes the encoded model bytes
+     * @return the decoded model instance
+     */
     public static <T> T deserialize(Class<T> type, byte[] bytes) {
         if (bytes == null) {
             throw new ScribeFormatException("ScribeModels.deserialize expects non-null bytes.");
@@ -107,7 +128,13 @@ public final class ScribeModels {
         return type.cast(fromRow(reg, row));
     }
 
-    /** Deserializes with explicit caps. */
+    /** Deserializes with explicit caps.
+     *
+     * @param type the annotated model class to deserialize as
+     * @param bytes the encoded model bytes
+     * @param options codec options
+     * @return the decoded model instance
+     */
     public static <T> T deserializeWithOptions(Class<T> type, byte[] bytes, ScribeOptions options) {
         if (bytes == null) {
             throw new ScribeFormatException("ScribeModels.deserialize expects non-null bytes.");
@@ -117,7 +144,11 @@ public final class ScribeModels {
         return type.cast(fromRow(reg, row));
     }
 
-    /** Converts an annotated instance to its row map (field order). */
+    /** Converts an annotated instance to its row map (field order).
+     *
+     * @param instance the model instance (POJO) to convert
+     * @return the model row (member name to value)
+     */
     public static Map<String, Object> toRow(Object instance) {
         if (instance == null) {
             throw new ScribeFormatException("ScribeModels.toRow expects a non-null instance.");
@@ -125,7 +156,12 @@ public final class ScribeModels {
         return toRow(registered(instance.getClass()), instance);
     }
 
-    /** Builds an annotated instance from a row map. */
+    /** Builds an annotated instance from a row map.
+     *
+     * @param type the annotated model class to construct
+     * @param row the model row to convert from
+     * @return the constructed model instance
+     */
     public static <T> T fromRow(Class<T> type, Map<String, Object> row) {
         if (row == null) {
             throw new ScribeFormatException("ScribeModels.fromRow expects a non-null row.");
@@ -266,6 +302,13 @@ public final class ScribeModels {
 
         fields.sort(new Comparator<RegisteredField>() {
             @Override
+            /**
+             * Compares registered fields by (order, bitOffset).
+             *
+             * @param a the first registered field
+             * @param b the second registered field
+             * @return a negative, zero, or positive value as a orders before, equal to, or after b
+             */
             public int compare(RegisteredField a, RegisteredField b) {
                 int c = Integer.compare(a.def.order, b.def.order);
                 if (c != 0) {

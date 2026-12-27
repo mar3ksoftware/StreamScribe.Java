@@ -16,30 +16,49 @@ public final class ScribeFramingOptions {
     public ScribeFramingOptions() {
     }
 
-    /** The default options. */
+    /** The default options.
+     *
+     * @return the default framing options
+     */
     public static ScribeFramingOptions defaults() {
         return new ScribeFramingOptions();
     }
 
-    /** Sets the prefix width. */
+    /** Sets the prefix width.
+     *
+     * @param prefix the frame length prefix kind
+     * @return these options with the frame length prefix set
+     */
     public ScribeFramingOptions withPrefix(ScribeFrameLengthPrefix prefix) {
         this.lengthPrefix = prefix;
         return this;
     }
 
-    /** Sets the byte order. */
+    /** Sets the byte order.
+     *
+     * @param endian the byte order for fixed-width prefixes
+     * @return these options with the byte order set
+     */
     public ScribeFramingOptions withEndian(Endian endian) {
         this.endian = endian;
         return this;
     }
 
-    /** Sets compression. */
+    /** Sets compression.
+     *
+     * @param compression the frame compression kind
+     * @return these options with the compression set
+     */
     public ScribeFramingOptions withCompression(ScribeFrameCompression compression) {
         this.compression = compression;
         return this;
     }
 
-    /** Sets the read cap. */
+    /** Sets the read cap.
+     *
+     * @param max the maximum frame payload length in bytes
+     * @return these options with the maximum payload set
+     */
     public ScribeFramingOptions withMaxPayload(long max) {
         this.maxPayload = max;
         return this;

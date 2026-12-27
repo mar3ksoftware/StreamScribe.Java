@@ -15,7 +15,13 @@ public final class Lz4 {
     private Lz4() {
     }
 
-    /** Decodes one raw LZ4 block. */
+    /** Decodes one raw LZ4 block.
+     *
+     * @param source the compressed LZ4 block bytes
+     * @param expectedLength the expected decompressed length
+     * @param maxOutputLength the maximum decompressed length accepted
+     * @return the decompressed bytes
+     */
     public static byte[] decodeLz4Block(byte[] source, int expectedLength, int maxOutputLength) {
         if (expectedLength > maxOutputLength) {
             throw new ScribeFormatException("LZ4 original length " + expectedLength
@@ -104,6 +110,9 @@ public final class Lz4 {
 
     /** Encodes bytes as an LZ4 block with real match compression (hash-table
      *  match finder; matches never extend into the last 5 bytes and never
+     *
+     * @param source the bytes to compress
+     * @return the compressed LZ4 block bytes
      *  start in the last 12 bytes, per the LZ4 block spec end conditions). */
     public static byte[] encodeLz4Block(byte[] source) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();

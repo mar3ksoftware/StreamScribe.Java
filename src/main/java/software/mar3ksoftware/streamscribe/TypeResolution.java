@@ -12,7 +12,12 @@ public final class TypeResolution {
     private TypeResolution() {
     }
 
-    /** Resolves a member's effective endianness (member, else model default, else little). */
+    /** Resolves a member's effective endianness (member, else model default, else little).
+     *
+     * @param t the member type options
+     * @param model the owning model definition
+     * @return the effective byte order for the member
+     */
     public static Endian resolveEndian(TypeOptions t, ModelDef model) {
         if (t.endian != null) {
             return t.endian;
@@ -23,7 +28,12 @@ public final class TypeResolution {
         return Endian.Little;
     }
 
-    /** Resolves a member's effective length prefix (member, else model default, else VarUInt32). */
+    /** Resolves a member's effective length prefix (member, else model default, else VarUInt32).
+     *
+     * @param t the member type options
+     * @param model the owning model definition
+     * @return the effective length prefix for the member
+     */
     public static ScribeLengthPrefix resolvePrefix(TypeOptions t, ModelDef model) {
         if (t.lengthPrefix != null) {
             return t.lengthPrefix;
@@ -34,7 +44,11 @@ public final class TypeResolution {
         return ScribeLengthPrefix.VarUInt32;
     }
 
-    /** The canonical value a {@code when}-absent or missing member reads back as. */
+    /** The canonical value a {@code when}-absent or missing member reads back as.
+     *
+     * @param ty the member type options
+     * @return the CLR-style default value for absent members of that type
+     */
     public static Object defaultValueFor(TypeOptions ty) {
         switch (ty.kind) {
             case Scalar:

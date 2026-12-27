@@ -19,7 +19,10 @@ public enum IntFormat {
     /** Alias of {@link #VarInt32} (the .NET BinaryWriter spelling). */
     SevenBit;
 
-    /** Stable config name used by schema exporters. */
+    /** Stable config name used by schema exporters.
+     *
+     * @return the wire name
+     */
     public String wireName() {
         switch (this) {
             case Default: return "default";
@@ -34,7 +37,11 @@ public enum IntFormat {
         }
     }
 
-    /** Parses a config name; returns {@code null} for unknown input. */
+    /** Parses a config name; returns {@code null} for unknown input.
+     *
+     * @param s the format name to parse
+     * @return the integer format named by s
+     */
     public static IntFormat parse(String s) {
         if (s == null) {
             return null;

@@ -321,7 +321,11 @@ public final class ScribeIdl {
         }
     }
 
-    /** Parses IDL text into model/enum/union definitions. */
+    /** Parses IDL text into model/enum/union definitions.
+     *
+     * @param text the IDL text to parse
+     * @return the parsed IDL document
+     */
     public static Document parseIdl(String text) {
         List<Token> tokens = tokenizeIdl(text);
         Parser p = new Parser(tokens);

@@ -12,6 +12,10 @@ public final class MemoryChunks {
     }
 
     /** Partitions {@code source} into {@code chunkSize}-byte chunks (the last
+ *
+ * @param chunkSize the chunk size in bytes
+ * @param source the source chunk to subdivide
+ * @return the sub-chunks covering source
      *  chunk may be short; an empty source yields one empty chunk). */
     public static List<MemoryChunk> generateChunks(int chunkSize, byte[] source) {
         if (chunkSize <= 0) {
@@ -31,6 +35,10 @@ public final class MemoryChunks {
     }
 
     /** Splits a byte stream (iterable of pieces) into {@code chunkSize}-byte
+ *
+ * @param chunkSize the chunk size in bytes
+ * @param source the source bytes to chunk
+ * @return the byte blocks of at most chunkSize bytes
      *  owned chunks, regrouping across producer boundaries. */
     public static List<byte[]> generateChunksFrom(int chunkSize, Iterable<byte[]> source) {
         if (chunkSize <= 0) {

@@ -21,7 +21,11 @@ public final class Primitives {
     private Primitives() {
     }
 
-    /** Extracts an exact integer from an integral/bool/char value, or null. */
+    /** Extracts an exact integer from an integral/bool/char value, or null.
+     *
+     * @param v the value to convert
+     * @return the exact integer value, or null if v is not integral/bool/char
+     */
     public static BigInteger valueToBigInteger(Object v) {
         if (v == null) {
             return null;
@@ -44,7 +48,11 @@ public final class Primitives {
         return null;
     }
 
-    /** Extracts a long from an integral value when it fits, or null. */
+    /** Extracts a long from an integral value when it fits, or null.
+     *
+     * @param v the value to convert
+     * @return the long value if it fits exactly, or null
+     */
     public static Long valueToLong(Object v) {
         BigInteger b = valueToBigInteger(v);
         if (b == null) {
@@ -57,7 +65,11 @@ public final class Primitives {
         }
     }
 
-    /** Extracts a double from a numeric value, or null. */
+    /** Extracts a double from a numeric value, or null.
+     *
+     * @param v the value to convert
+     * @return the double value, or null if v is not numeric/bool/char
+     */
     public static Double valueToDouble(Object v) {
         if (v == null) {
             return null;
@@ -77,7 +89,11 @@ public final class Primitives {
         return null;
     }
 
-    /** Extracts a boolean (Boolean values pass through; integral non-zero is true). */
+    /** Extracts a boolean (Boolean values pass through; integral non-zero is true).
+     *
+     * @param v the value to convert
+     * @return true if v is Boolean true or a nonzero integral value
+     */
     public static boolean valueToBool(Object v) {
         if (v instanceof Boolean) {
             return ((Boolean) v).booleanValue();
@@ -250,7 +266,14 @@ public final class Primitives {
         }
     }
 
-    /** Writes one scalar value. */
+    /** Writes one scalar value.
+     *
+     * @param w the writer to write to
+     * @param scalar the scalar kind
+     * @param format the integer format
+     * @param e the byte order
+     * @param value the member value to write
+     */
     public static void writeScalar(WireWriter w, ScalarType scalar, IntFormat format, Endian e, Object value) {
         switch (scalar) {
             case Bool:
@@ -355,7 +378,14 @@ public final class Primitives {
         }
     }
 
-    /** Reads one scalar value (canonical Java form). */
+    /** Reads one scalar value (canonical Java form).
+     *
+     * @param r the reader to read from
+     * @param scalar the scalar kind
+     * @param format the integer format
+     * @param e the byte order
+     * @return the decoded value in canonical Java form
+     */
     public static Object readScalar(WireReader r, ScalarType scalar, IntFormat format, Endian e) {
         switch (scalar) {
             case Bool:
@@ -381,7 +411,14 @@ public final class Primitives {
         }
     }
 
-    /** Writes an enum value (underlying integral type). */
+    /** Writes an enum value (underlying integral type).
+     *
+     * @param w the writer to write to
+     * @param underlying the enum underlying scalar kind
+     * @param format the integer format
+     * @param e the byte order
+     * @param value the enum value (or its wire code) to write
+     */
     public static void writeEnum(WireWriter w, ScalarType underlying, IntFormat format, Endian e, Object value) {
         BigInteger v = valueToBigInteger(value);
         if (v == null) {
@@ -390,7 +427,14 @@ public final class Primitives {
         writeIntegral(w, underlying, format, e, v);
     }
 
-    /** Reads an enum value as its canonical underlying form. */
+    /** Reads an enum value as its canonical underlying form.
+     *
+     * @param r the reader to read from
+     * @param underlying the enum underlying scalar kind
+     * @param format the integer format
+     * @param e the byte order
+     * @return the decoded enum wire code in canonical Java form
+     */
     public static Object readEnum(WireReader r, ScalarType underlying, IntFormat format, Endian e) {
         return readIntegral(r, underlying, format, e);
     }

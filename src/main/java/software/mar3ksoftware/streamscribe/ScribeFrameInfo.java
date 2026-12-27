@@ -16,7 +16,15 @@ public final class ScribeFrameInfo {
     /** False when the declared payload extends past the buffer end. */
     public final boolean complete;
 
-    /** Creates a frame info record. */
+    /** Creates a frame info record.
+     *
+     * @param index the zero-based frame index
+     * @param offset the frame start offset in the input
+     * @param payloadLength the frame payload length in bytes
+     * @param payloadOffset the payload start offset in the input
+     * @param totalLength the total frame length in bytes including header
+     * @param complete whether the frame is complete (not truncated)
+     */
     public ScribeFrameInfo(int index, int offset, int payloadLength, int payloadOffset, int totalLength, boolean complete) {
         this.index = index;
         this.offset = offset;

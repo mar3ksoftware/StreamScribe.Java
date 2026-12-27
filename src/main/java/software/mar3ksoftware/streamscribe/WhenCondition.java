@@ -35,12 +35,20 @@ public final class WhenCondition {
             this.intValue = intValue;
         }
 
-        /** A boolean literal. */
+        /** A boolean literal.
+         *
+         * @param b the boolean literal value
+         * @return a boolean literal
+         */
         public static Literal ofBool(boolean b) {
             return new Literal(true, b, null);
         }
 
-        /** An integer literal. */
+        /** An integer literal.
+         *
+         * @param v the integral literal value
+         * @return an integral literal
+         */
         public static Literal ofInt(BigInteger v) {
             return new Literal(false, false, v);
         }
@@ -55,7 +63,12 @@ public final class WhenCondition {
         /** Comparison literal for eq/ne (null for truthy). */
         public final Literal literal;
 
-        /** Creates a condition. */
+        /** Creates a condition.
+         *
+         * @param source the source member name
+         * @param op the comparison operator (==, !=, or null for truthiness)
+         * @param literal the literal to compare against, if any
+         */
         public Condition(String source, Op op, Literal literal) {
             this.source = source;
             this.op = op;
@@ -133,7 +146,12 @@ public final class WhenCondition {
         return true;
     }
 
-    /** Parses a field's {@code when} condition against its model. */
+    /** Parses a field's {@code when} condition against its model.
+     *
+     * @param field the member carrying the when expression
+     * @param model the owning model definition
+     * @return the parsed condition
+     */
     public static Condition parseWhen(FieldDef field, ModelDef model) {
         String raw = field.when == null ? "" : field.when;
         String text = raw.trim();
@@ -182,7 +200,12 @@ public final class WhenCondition {
         return !(first >= '0' && first <= '9');
     }
 
-    /** Evaluates a condition against a partially built row. */
+    /** Evaluates a condition against a partially built row.
+     *
+     * @param condition the condition to evaluate
+     * @param row the model row read/written so far
+     * @return true if the condition holds for row
+     */
     public static boolean evaluateWhen(Condition condition, Map<String, Object> row) {
         Object v = row == null ? null : row.get(condition.source);
         switch (condition.op) {
@@ -214,6 +237,10 @@ public final class WhenCondition {
 
     /** Canonical {@code when} text for layout hashing (mirrors the .NET plan
      *  text: bool sources keep the bare/equality form, integral bare becomes
+     *
+     * @param field the member carrying the when expression
+     * @param model the owning model definition
+     * @return the canonical text form of the condition
      *  {@code != 0}). */
     public static String canonicalWhen(FieldDef field, ModelDef model) {
         Condition condition = parseWhen(field, model);

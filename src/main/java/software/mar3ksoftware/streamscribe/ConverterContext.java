@@ -7,7 +7,11 @@ public final class ConverterContext {
     /** The active safety caps. */
     public final ScribeOptions options;
 
-    /** Creates a converter context. */
+    /** Creates a converter context.
+     *
+     * @param endian the member byte order
+     * @param options the codec options
+     */
     public ConverterContext(Endian endian, ScribeOptions options) {
         this.endian = endian == null ? Endian.Little : endian;
         this.options = options == null ? ScribeOptions.defaults() : options;

@@ -8,7 +8,10 @@ public final class CodecContext {
     /** Current nesting depth (0 at the root model). */
     public final int depth;
 
-    /** Creates a root context with the given options. */
+    /** Creates a root context with the given options.
+     *
+     * @param options the codec options
+     */
     public CodecContext(ScribeOptions options) {
         this.options = options == null ? ScribeOptions.defaults() : options;
         this.depth = 0;
@@ -19,17 +22,27 @@ public final class CodecContext {
         this.depth = depth;
     }
 
-    /** Creates a root context with default options. */
+    /** Creates a root context with default options.
+     *
+     * @return a new context with default options
+     */
     public static CodecContext create() {
         return new CodecContext(ScribeOptions.defaults());
     }
 
-    /** Creates a root context with explicit options. */
+    /** Creates a root context with explicit options.
+     *
+     * @param options the codec options to use
+     * @return a context carrying options at the same depth
+     */
     public static CodecContext withOptions(ScribeOptions options) {
         return new CodecContext(options);
     }
 
-    /** Returns the child context for one nesting level deeper. */
+    /** Returns the child context for one nesting level deeper.
+     *
+     * @return a context one level deeper
+     */
     public CodecContext deeper() {
         return new CodecContext(this.options, this.depth + 1);
     }

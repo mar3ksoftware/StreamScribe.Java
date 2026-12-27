@@ -49,37 +49,64 @@ public final class ScribeJson {
             this.entries = entries;
         }
 
-        /** The null value. */
+        /** The null value.
+         *
+         * @return the JSON null value
+         */
         public static JsonValue nullValue() {
             return new JsonValue(Kind.Null, false, null, null, null);
         }
 
-        /** A boolean value. */
+        /** A boolean value.
+         *
+         * @param b the boolean value
+         * @return a JSON boolean value wrapping b
+         */
         public static JsonValue bool(boolean b) {
             return new JsonValue(Kind.Bool, b, null, null, null);
         }
 
-        /** A number value from a raw token. */
+        /** A number value from a raw token.
+         *
+         * @param raw the raw JSON number text
+         * @return a JSON number value
+         */
         public static JsonValue number(String raw) {
             return new JsonValue(Kind.Number, false, raw, null, null);
         }
 
-        /** A string value. */
+        /** A string value.
+         *
+         * @param s the string value
+         * @return a JSON string value wrapping s
+         */
         public static JsonValue str(String s) {
             return new JsonValue(Kind.Str, false, s, null, null);
         }
 
-        /** An array value. */
+        /** An array value.
+         *
+         * @param items the element values
+         * @return a JSON array value
+         */
         public static JsonValue array(List<JsonValue> items) {
             return new JsonValue(Kind.Array, false, null, items, null);
         }
 
-        /** An object value. */
+        /** An object value.
+         *
+         * @param entries the object entries, in order
+         * @return a JSON object value
+         */
         public static JsonValue object(LinkedHashMap<String, JsonValue> entries) {
             return new JsonValue(Kind.Object, false, null, null, entries);
         }
 
-        /** Parses JSON text. */
+        /** Parses JSON text.
+         *
+         * @param text the JSON text to parse
+         * @return the parsed JSON value
+         */
         public static JsonValue parse(String text) {
             JsonParser p = new JsonParser(text.toCharArray());
             p.skipWs();
@@ -91,14 +118,20 @@ public final class ScribeJson {
             return v;
         }
 
-        /** Serializes compactly (no spaces), like {@code JSON.stringify(v)}. */
+        /** Serializes compactly (no spaces), like {@code JSON.stringify(v)}.
+         *
+         * @return the compact JSON text
+         */
         public String toCompact() {
             StringBuilder out = new StringBuilder();
             writeTo(out, false, 0);
             return out.toString();
         }
 
-        /** Serializes with two-space indentation, like {@code JSON.stringify(v, null, 2)}. */
+        /** Serializes with two-space indentation, like {@code JSON.stringify(v, null, 2)}.
+         *
+         * @return the indented JSON text
+         */
         public String toIndented() {
             StringBuilder out = new StringBuilder();
             writeTo(out, true, 0);
@@ -181,7 +214,11 @@ public final class ScribeJson {
             }
         }
 
-        /** Looks up a key in an object value, or null. */
+        /** Looks up a key in an object value, or null.
+         *
+         * @param key the property name to look up
+         * @return the property value, or null if absent
+         */
         public JsonValue get(String key) {
             return this.kind == Kind.Object ? this.entries.get(key) : null;
         }
@@ -440,6 +477,9 @@ public final class ScribeJson {
     }
 
     /** Quotes a string as a JSON string literal (JS-compatible escaping of
+ *
+ * @param s the string to quote
+ * @return the quoted, escaped JSON string literal
      *  control characters, quote and backslash; non-ASCII passes through). */
     public static String quoteJsonString(String s) {
         StringBuilder out = new StringBuilder(s.length() + 2);
@@ -470,7 +510,11 @@ public final class ScribeJson {
     private static final char[] BASE64_ALPHABET =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".toCharArray();
 
-    /** Encodes bytes as base64 (with padding). */
+    /** Encodes bytes as base64 (with padding).
+     *
+     * @param bytes the bytes to encode
+     * @return the Base64 text
+     */
     public static String bytesToBase64(byte[] bytes) {
         StringBuilder out = new StringBuilder();
         int i = 0;
@@ -496,6 +540,10 @@ public final class ScribeJson {
     }
 
     /** Decodes a base64 string (whitespace/non-alphabet characters are skipped,
+ *
+ * @param text the Base64 text to decode
+ * @param label the member label for error messages
+ * @return the decoded bytes
      *  like the other ports). */
     public static byte[] base64ToBytes(String text, String label) {
         StringBuilder cleanBuilder = new StringBuilder();
@@ -1214,12 +1262,22 @@ public final class ScribeJson {
 
     /** Serializes a model value to JSON text (see class docs for the mapping).
      *  {@code target} may be a model or a union root; the value for a union
+     *
+     * @param target the model type to serialize as
+     * @param value the model instance (row map or POJO)
+     * @return the JSON text
      *  root is a {@link UnionValue}. */
     public static String serializeJson(LayoutTarget target, Object value) {
         return serializeJsonWithOptions(target, value, new JsonSerializeOptions());
     }
 
-    /** {@link #serializeJson} with options. */
+    /** {@link #serializeJson} with options.
+     *
+     * @param target the model type to serialize as
+     * @param value the model instance (row map or POJO)
+     * @param options codec options
+     * @return the JSON text
+     */
     public static String serializeJsonWithOptions(LayoutTarget target, Object value, JsonSerializeOptions options) {
         if (value == null) {
             throw new ScribeFormatException("serializeJson expects a non-null model value.");
@@ -1246,6 +1304,10 @@ public final class ScribeJson {
 
     /** Deserializes JSON text into a model value. Literal {@code null} JSON
      *  yields null. Unknown properties are ignored; missing properties keep
+     *
+     * @param target the model type to deserialize as
+     * @param json the JSON text
+     * @return the decoded model instance
      *  type defaults. */
     public static Object deserializeJson(LayoutTarget target, String json) {
         JsonValue parsed = JsonValue.parse(json);
@@ -1258,12 +1320,22 @@ public final class ScribeJson {
         return readUnionObject(target.union, parsed, target.union.name);
     }
 
-    /** {@link #serializeJson} for a union root. */
+    /** {@link #serializeJson} for a union root.
+     *
+     * @param union the union definition
+     * @param value the union value
+     * @return the JSON text
+     */
     public static String serializeJsonUnion(UnionDef union, Object value) {
         return serializeJson(LayoutTarget.ofUnion(union), value);
     }
 
-    /** {@link #deserializeJson} for a union root. */
+    /** {@link #deserializeJson} for a union root.
+     *
+     * @param union the union definition
+     * @param json the JSON text
+     * @return the decoded union value
+     */
     public static Object deserializeJsonUnion(UnionDef union, String json) {
         return deserializeJson(LayoutTarget.ofUnion(union), json);
     }

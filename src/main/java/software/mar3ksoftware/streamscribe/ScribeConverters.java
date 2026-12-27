@@ -14,17 +14,36 @@ public final class ScribeConverters {
     /** IEEE CRC32 of all preceding bytes, stored as uint32 (member endian). */
     public static final class Crc32Converter implements ScribeConverter {
         @Override
+        /**
+         * The converter's full name.
+         *
+         * @return the converter name
+         */
         public String name() {
             return "StreamScribe.Serialization.ScribeCrc32Converter";
         }
 
         @Override
+        /**
+         * Writes the converted value.
+         *
+         * @param writer the writer (preceding bytes are checksummed)
+         * @param value the member value (ignored; the CRC covers preceding bytes)
+         * @param ctx the converter context (member endian)
+         */
         public void write(WireWriter writer, Object value, ConverterContext ctx) {
             long crc = Crc32.crc32(writer.toBytes());
             writer.writeU32(crc, ctx.endian);
         }
 
         @Override
+        /**
+         * Reads the stored CRC and validates it against the preceding bytes.
+         *
+         * @param reader the reader positioned just past the preceding bytes
+         * @param ctx the converter context (member endian)
+         * @return the stored CRC value as a long
+         */
         public Object read(WireReader reader, ConverterContext ctx) {
             int pos = reader.position();
             long computed = Crc32.crc32(Arrays.copyOf(reader.toBytes(), pos));
@@ -37,7 +56,10 @@ public final class ScribeConverters {
         }
     }
 
-    /** The shared CRC32 converter instance. */
+    /** The shared CRC32 converter instance.
+     *
+     * @return the shared CRC32 converter instance
+     */
     public static ScribeConverter crc32Converter() {
         return new Crc32Converter();
     }
@@ -54,17 +76,32 @@ public final class ScribeConverters {
             this(ScribeOptions.DEFAULT_MAX_ARRAY_LENGTH);
         }
 
-        /** A converter with an explicit cap. */
+        /** A converter with an explicit cap.
+         *
+         * @param maxArrayLength the maximum decompressed length accepted
+         */
         public Lz4Converter(int maxArrayLength) {
             this.maxArrayLength = maxArrayLength;
         }
 
         @Override
+        /**
+         * The converter's full name.
+         *
+         * @return the converter name
+         */
         public String name() {
             return "StreamScribe.Serialization.ScribeLz4Converter";
         }
 
         @Override
+        /**
+         * Compresses and writes the bytes value.
+         *
+         * @param writer the writer to write to
+         * @param value the byte[] value to compress
+         * @param ctx the converter context
+         */
         public void write(WireWriter writer, Object value, ConverterContext ctx) {
             byte[] payload;
             if (value == null) {
@@ -90,6 +127,13 @@ public final class ScribeConverters {
         }
 
         @Override
+        /**
+         * Decompresses and reads the bytes value.
+         *
+         * @param reader the reader to read from
+         * @param ctx the converter context
+         * @return the decompressed byte[] value
+         */
         public Object read(WireReader reader, ConverterContext ctx) {
             long originalLength = reader.readVarUint32();
             if (originalLength > this.maxArrayLength) {
@@ -109,7 +153,10 @@ public final class ScribeConverters {
         }
     }
 
-    /** The shared LZ4 converter (default cap). */
+    /** The shared LZ4 converter (default cap).
+     *
+     * @return the shared LZ4 converter instance
+     */
     public static ScribeConverter lz4Converter() {
         return new Lz4Converter();
     }
@@ -131,6 +178,10 @@ public final class ScribeConverters {
      *  throw; there is no unregister. Registration must happen before first use.
      *  {@code valueType} (nullable) pins the member type the converter handles
      *  (e.g. {@code "int32"}); a pinned converter used on a different member
+     *
+     * @param name the registered converter name
+     * @param converter the converter instance
+     * @param valueType the member type the converter applies to
      *  type is rejected. */
     public static synchronized void register(String name, ScribeConverter converter, String valueType) {
         if (name == null || name.trim().isEmpty()) {
@@ -143,12 +194,22 @@ public final class ScribeConverters {
         REGISTRY.put(name, new RegistryEntry(converter, valueType));
     }
 
-    /** Registers a converter without a member-type pin. */
+    /** Registers a converter without a member-type pin.
+     *
+     * @param name the registered converter name
+     * @param converter the converter instance
+     */
     public static void register(String name, ScribeConverter converter) {
         register(name, converter, null);
     }
 
-    /** Resolves a registered named converter (used by the typed codec). */
+    /** Resolves a registered named converter (used by the typed codec).
+     *
+     * @param name the registered converter name to resolve
+     * @param fieldType the member the converter is applied to (for error messages)
+     * @param label the converter attribute label (for error messages)
+     * @return the resolved converter instance
+     */
     public static synchronized ScribeConverter resolveNamed(String name, String fieldType, String label) {
         RegistryEntry entry = REGISTRY.get(name);
         if (entry == null) {

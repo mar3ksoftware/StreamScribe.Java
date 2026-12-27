@@ -13,7 +13,14 @@ public final class ScribeTaggedFieldInfo {
     /** False when truncated or out of order. */
     public final boolean complete;
 
-    /** Creates a tagged field info record. */
+    /** Creates a tagged field info record.
+     *
+     * @param tag the field tag
+     * @param offset the field start offset in the input
+     * @param payloadLength the payload length in bytes
+     * @param payloadOffset the payload start offset in the input
+     * @param complete whether the field is complete (not truncated)
+     */
     public ScribeTaggedFieldInfo(int tag, int offset, int payloadLength, int payloadOffset, boolean complete) {
         this.tag = tag;
         this.offset = offset;

@@ -39,7 +39,10 @@ public enum ScalarType {
     /** .NET decimal: 128-bit (96-bit mantissa, scale, sign). */
     Decimal;
 
-    /** Stable config name (the IDL/scalar spelling used by every port). */
+    /** Stable config name (the IDL/scalar spelling used by every port).
+     *
+     * @return the wire type name
+     */
     public String wireName() {
         switch (this) {
             case Bool: return "bool";
@@ -67,6 +70,9 @@ public enum ScalarType {
     /** Parses a scalar name (also accepts the .NET/IDL aliases {@code int},
      *  {@code uint}, {@code long}, {@code ulong}, {@code short},
      *  {@code ushort}, {@code float}, {@code double}, {@code half});
+     *
+     * @param s the type name to parse
+     * @return the scalar kind named by s
      *  returns {@code null} for unknown input. */
     public static ScalarType parse(String s) {
         if (s == null) {
@@ -95,7 +101,10 @@ public enum ScalarType {
         }
     }
 
-    /** True for integral scalars (enum underlyings, WhenCondition/CountFrom sources). */
+    /** True for integral scalars (enum underlyings, WhenCondition/CountFrom sources).
+     *
+     * @return true if this kind is integral
+     */
     public boolean isIntegral() {
         switch (this) {
             case Byte:

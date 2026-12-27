@@ -7,7 +7,11 @@ public final class Float16Util {
     private Float16Util() {
     }
 
-    /** Converts f32 bits to binary16 bits. */
+    /** Converts f32 bits to binary16 bits.
+     *
+     * @param value the float value to convert
+     * @return the half-precision bit pattern
+     */
     public static short f32ToF16Bits(float value) {
         int bits = Float.floatToRawIntBits(value);
         int sign = (bits >> 16) & 0x8000;
@@ -57,7 +61,11 @@ public final class Float16Util {
         return kept;
     }
 
-    /** Converts binary16 bits to the nearest f32. */
+    /** Converts binary16 bits to the nearest f32.
+     *
+     * @param bits the half-precision bit pattern
+     * @return the widened float value
+     */
     public static float f16BitsToF32(short bits) {
         int sign = (bits & 0x8000) << 16;
         int exp = (bits >> 10) & 0x1f;

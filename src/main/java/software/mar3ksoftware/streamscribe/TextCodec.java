@@ -21,7 +21,13 @@ public final class TextCodec {
     private TextCodec() {
     }
 
-    /** Encodes {@code s} in the given encoding/byte order. */
+    /** Encodes {@code s} in the given encoding/byte order.
+     *
+     * @param s the string to encode
+     * @param encoding the text encoding
+     * @param endian the byte order (for UTF-16)
+     * @return the encoded bytes
+     */
     public static byte[] encodeString(String s, ScribeTextEncoding encoding, Endian endian) {
         switch (encoding) {
             case Utf8:
@@ -56,7 +62,13 @@ public final class TextCodec {
         }
     }
 
-    /** Decodes bytes in the given encoding/byte order. */
+    /** Decodes bytes in the given encoding/byte order.
+     *
+     * @param bytes the bytes to decode
+     * @param encoding the text encoding
+     * @param endian the byte order (for UTF-16)
+     * @return the decoded string
+     */
     public static String decodeString(byte[] bytes, ScribeTextEncoding encoding, Endian endian) {
         switch (encoding) {
             case Utf8:

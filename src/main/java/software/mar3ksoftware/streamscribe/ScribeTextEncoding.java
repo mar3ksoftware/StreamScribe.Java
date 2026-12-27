@@ -14,7 +14,10 @@ public enum ScribeTextEncoding {
     /** UTF-16 big-endian. */
     Utf16Be;
 
-    /** Stable config name used by schema exporters/IDL. */
+    /** Stable config name used by schema exporters/IDL.
+     *
+     * @return the wire name
+     */
     public String wireName() {
         switch (this) {
             case Utf8: return "utf8";
@@ -27,6 +30,9 @@ public enum ScribeTextEncoding {
     }
 
     /** Parses a config name ({@code "utf16"} means little-endian, per the
+ *
+ * @param s the encoding name to parse
+ * @return the text encoding named by s
      *  other ports); returns {@code null} for unknown input. */
     public static ScribeTextEncoding parse(String s) {
         if (s == null) {

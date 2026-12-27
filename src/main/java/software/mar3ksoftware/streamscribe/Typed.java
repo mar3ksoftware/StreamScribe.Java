@@ -21,7 +21,11 @@ public final class Typed {
         /** Effective length prefix. */
         public final ScribeLengthPrefix prefix;
 
-        /** Creates an environment. */
+        /** Creates an environment.
+         *
+         * @param endian the byte order inherited by members
+         * @param prefix the length prefix inherited by members
+         */
         public Env(Endian endian, ScribeLengthPrefix prefix) {
             this.endian = endian;
             this.prefix = prefix;
@@ -38,7 +42,11 @@ public final class Typed {
         return null;
     }
 
-    /** The schema type name of a field type (for named-converter type pinning). */
+    /** The schema type name of a field type (for named-converter type pinning).
+     *
+     * @param t the type options to name
+     * @return the schema type name for t
+     */
     public static String typeNameOf(TypeOptions t) {
         switch (t.kind) {
             case Scalar:
@@ -72,7 +80,16 @@ public final class Typed {
         return field != null ? "member '" + field.name + "'" : "element";
     }
 
-    /** Writes one typed value according to its type options. */
+    /** Writes one typed value according to its type options.
+     *
+     * @param writer the writer to write to
+     * @param t the member type options
+     * @param value the member value to write
+     * @param env the inherited byte order/prefix environment
+     * @param ctx the codec context
+     * @param owner the owning row (for countFrom), or null
+     * @param field the member definition, or null for array elements
+     */
     public static void writeTyped(WireWriter writer, TypeOptions t, Object value, Env env,
                                   CodecContext ctx, Map<String, Object> owner, FieldDef field) {
         Endian endian = t.endian != null ? t.endian : env.endian;
@@ -213,7 +230,16 @@ public final class Typed {
         writer.writeBytes(payload);
     }
 
-    /** Reads one typed value written by {@link #writeTyped}. */
+    /** Reads one typed value written by {@link #writeTyped}.
+     *
+     * @param reader the reader to read from
+     * @param t the member type options
+     * @param env the inherited byte order/prefix environment
+     * @param ctx the codec context
+     * @param owner the owning row read so far (for countFrom), or null
+     * @param field the member definition, or null for array elements
+     * @return the decoded value in canonical Java form
+     */
     public static Object readTyped(WireReader reader, TypeOptions t, Env env,
                                    CodecContext ctx, Map<String, Object> owner, FieldDef field) {
         Endian endian = t.endian != null ? t.endian : env.endian;
@@ -313,6 +339,10 @@ public final class Typed {
     /** Fixed-length string decode: cut at the first NUL byte/code-unit
      *  (mirrors the .NET backend; zero padding is not part of the string).
      *  With no NUL present the whole payload is the string (the .NET-correct
+     *
+     * @param bytes the fixed-length bytes to decode
+     * @param encoding the text encoding
+     * @return the decoded string
      *  behavior; TypeScript/Go have a historical quirk returning "" there). */
     public static String decodeFixedText(byte[] bytes, ScribeTextEncoding encoding) {
         if (encoding == ScribeTextEncoding.Utf16Le || encoding == ScribeTextEncoding.Utf16Be) {
@@ -349,7 +379,11 @@ public final class Typed {
         }
     }
 
-    /** Builds an insertion-ordered row from alternating name/value pairs. */
+    /** Builds an insertion-ordered row from alternating name/value pairs.
+     *
+     * @param pairs alternating keys and values
+     * @return a LinkedHashMap row with the given entries
+     */
     public static Map<String, Object> row(Object... pairs) {
         Map<String, Object> row = new LinkedHashMap<String, Object>();
         for (int i = 0; i + 1 < pairs.length; i += 2) {

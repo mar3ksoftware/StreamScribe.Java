@@ -13,7 +13,10 @@ public enum ScribeLengthPrefix {
     /** No prefix (only with a fixed length, or to end of input). */
     None;
 
-    /** Stable config name used by schema exporters/IDL. */
+    /** Stable config name used by schema exporters/IDL.
+     *
+     * @return the wire name
+     */
     public String wireName() {
         switch (this) {
             case VarUInt32: return "varUInt32";
@@ -25,7 +28,11 @@ public enum ScribeLengthPrefix {
         }
     }
 
-    /** Parses a config name; returns {@code null} for unknown input. */
+    /** Parses a config name; returns {@code null} for unknown input.
+     *
+     * @param s the prefix name to parse
+     * @return the length prefix named by s
+     */
     public static ScribeLengthPrefix parse(String s) {
         if (s == null) {
             return null;

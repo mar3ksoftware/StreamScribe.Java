@@ -15,7 +15,10 @@ public final class TaggedOptions {
     public TaggedOptions() {
     }
 
-    /** Creates options with the given reserved tags. */
+    /** Creates options with the given reserved tags.
+     *
+     * @param reservedTags the reserved tag values
+     */
     public TaggedOptions(List<Integer> reservedTags) {
         if (reservedTags != null) {
             this.reservedTags.addAll(reservedTags);

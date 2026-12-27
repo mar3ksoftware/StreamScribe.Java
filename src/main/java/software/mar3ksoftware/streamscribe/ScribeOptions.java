@@ -14,7 +14,11 @@ public final class ScribeOptions {
     /** Max nested-model depth. */
     public final int maxDepth;
 
-    /** Creates options with explicit caps. */
+    /** Creates options with explicit caps.
+     *
+     * @param maxArrayLength the maximum prefixed length/count accepted
+     * @param maxDepth the maximum model nesting depth
+     */
     public ScribeOptions(int maxArrayLength, int maxDepth) {
         this.maxArrayLength = maxArrayLength;
         this.maxDepth = maxDepth;
@@ -25,7 +29,10 @@ public final class ScribeOptions {
         this(DEFAULT_MAX_ARRAY_LENGTH, DEFAULT_MAX_DEPTH);
     }
 
-    /** The shared default-options instance. */
+    /** The shared default-options instance.
+     *
+     * @return the default codec options
+     */
     public static ScribeOptions defaults() {
         return new ScribeOptions();
     }

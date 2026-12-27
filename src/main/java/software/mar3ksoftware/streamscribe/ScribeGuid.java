@@ -11,7 +11,10 @@ public final class ScribeGuid {
 
     private final byte[] wireBytes;
 
-    /** Creates a GUID from 16 wire-order bytes (copied). */
+    /** Creates a GUID from 16 wire-order bytes (copied).
+     *
+     * @param wireBytes the 16 wire-order bytes (copied)
+     */
     public ScribeGuid(byte[] wireBytes) {
         if (wireBytes == null || wireBytes.length != 16) {
             throw new ScribeFormatException("GUID requires exactly 16 bytes.");
@@ -19,17 +22,27 @@ public final class ScribeGuid {
         this.wireBytes = wireBytes.clone();
     }
 
-    /** Creates a GUID from 16 wire-order bytes (copied). */
+    /** Creates a GUID from 16 wire-order bytes (copied).
+     *
+     * @param wireBytes the 16 wire-order bytes (copied)
+     * @return a GUID wrapping a copy of wireBytes
+     */
     public static ScribeGuid fromBytes(byte[] wireBytes) {
         return new ScribeGuid(wireBytes);
     }
 
-    /** The 16 wire-order bytes (a copy). */
+    /** The 16 wire-order bytes (a copy).
+     *
+     * @return a copy of the 16 wire-order bytes
+     */
     public byte[] asBytes() {
         return this.wireBytes.clone();
     }
 
     /** Parses the dashed "D" text form (optionally wrapped in {@code { }} or
+ *
+ * @param text the dashed GUID text to parse
+ * @return the parsed GUID
      *  {@code ( )}, as .NET accepts). */
     public static ScribeGuid parse(String text) {
         if (text == null) {
@@ -72,7 +85,10 @@ public final class ScribeGuid {
         return new ScribeGuid(b);
     }
 
-    /** The canonical dashed "D" text form. */
+    /** The canonical dashed "D" text form.
+     *
+     * @return the dashed D-format text
+     */
     @Override
     public String toString() {
         byte[] b = this.wireBytes;
@@ -104,17 +120,30 @@ public final class ScribeGuid {
     }
 
     /** Converts a dashed GUID string to 16 wire-order bytes (.NET layout),
+ *
+ * @param text the dashed GUID text
+ * @return the 16 wire-order bytes
      *  mirroring the other ports' {@code guidToBytes}. */
     public static byte[] guidToBytes(String text) {
         return parse(text).asBytes();
     }
 
-    /** Converts 16 wire-order bytes back to the dashed GUID string. */
+    /** Converts 16 wire-order bytes back to the dashed GUID string.
+     *
+     * @param wireBytes the 16 wire-order bytes
+     * @return the dashed text form
+     */
     public static String guidFromBytes(byte[] wireBytes) {
         return new ScribeGuid(wireBytes).toString();
     }
 
     @Override
+    /**
+     * Compares by wire bytes.
+     *
+     * @param other the object to compare with
+     * @return true if other is a ScribeGuid with identical wire bytes
+     */
     public boolean equals(Object other) {
         if (!(other instanceof ScribeGuid)) {
             return false;
@@ -123,6 +152,11 @@ public final class ScribeGuid {
     }
 
     @Override
+    /**
+     * Hashes the wire bytes.
+     *
+     * @return a hash code derived from the wire bytes
+     */
     public int hashCode() {
         return Arrays.hashCode(this.wireBytes);
     }

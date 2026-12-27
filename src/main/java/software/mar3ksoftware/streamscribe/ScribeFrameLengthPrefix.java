@@ -9,7 +9,10 @@ public enum ScribeFrameLengthPrefix {
     /** Four bytes (the default; frames are byte-identical to earlier releases). */
     U32;
 
-    /** Header size in bytes. */
+    /** Header size in bytes.
+     *
+     * @return the header size in bytes
+     */
     public int headerSize() {
         switch (this) {
             case U8: return 1;
@@ -19,7 +22,10 @@ public enum ScribeFrameLengthPrefix {
         }
     }
 
-    /** Maximum payload the prefix can declare. */
+    /** Maximum payload the prefix can declare.
+     *
+     * @return the maximum payload length this prefix can frame, or -1 for unbounded
+     */
     public long maxPayload() {
         switch (this) {
             case U8: return 0xffL;
@@ -29,7 +35,10 @@ public enum ScribeFrameLengthPrefix {
         }
     }
 
-    /** Stable config name. */
+    /** Stable config name.
+     *
+     * @return the wire name
+     */
     public String wireName() {
         switch (this) {
             case U8: return "u8";
